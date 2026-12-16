@@ -1,0 +1,22 @@
+name: Controlled verdict scenario
+
+on:
+  push:
+    branches: [qa/**]
+  pull_request:
+    branches: [qa/**]
+
+permissions:
+  contents: read
+
+jobs:
+  controlled-failure:
+    name: Controlled verdict scenario
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm isolated test context
+        run: echo "This workflow runs only on qa/* branches."
+      - name: Intentional controlled failure
+        run: |
+          echo "Expected failure for live verdict validation."
+          exit 1
