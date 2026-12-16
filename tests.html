@@ -165,6 +165,68 @@
             ]);
             assertEqual(selected.id, 11, "Newest completed eligible push run should win");
           }]
+          ["API pagination collects records across pages", async () => {
+            const originalFetch = window.fetch;
+            const requested = [];
+            window.fetch = async url => {
+              requested.push(String(url));
+              if (String(url).endsWith("/page1")) {
+                return new Response(JSON.stringify({ items: [1] }), {
+                  status: 200,
+                  headers: { Link: '<https://api.github.com/page2>; rel="next"' }
+                });
+              }
+              return new Response(JSON.stringify({ items: [2] }), { status: 200 });
+            };
+            try {
+              const values = await api.createApiClient("").allPages(
+                "https://api.github.com/page1",
+                "items"
+              );
+              assertEqual(values.length, 2, "Both pages must be collected");
+              assertEqual(requested.length, 2, "Both page URLs must be requested");
+            } finally {
+              window.fetch = originalFetch;
+            }
+          }],
+          ["API pagination rejects an off-origin next link", async () => {
+            const originalFetch = window.fetch;
+            window.fetch = async () => new Response(JSON.stringify({ items: [1] }), {
+              status: 200,
+              headers: { Link: '<https://evil.example/page2>; rel="next"' }
+            });
+            let rejected = false;
+            try {
+              await api.createApiClient("").allPages(
+                "https://api.github.com/page1",
+                "items"
+              );
+            } catch (error) {
+              rejected = error.message.includes("unsafe pagination URL");
+            } finally {
+              window.fetch = originalFetch;
+            }
+            assertEqual(rejected, true, "Off-origin pagination must be blocked");
+          }],
+          ["API pagination stops repeated next links", async () => {
+            const originalFetch = window.fetch;
+            window.fetch = async url => new Response(JSON.stringify({ items: [1] }), {
+              status: 200,
+              headers: { Link: '<https://api.github.com/page2>; rel="next"' }
+            });
+            let rejected = false;
+            try {
+              await api.createApiClient("").allPages(
+                "https://api.github.com/page1",
+                "items"
+              );
+            } catch (error) {
+              rejected = error.message.includes("repeated pagination URL");
+            } finally {
+              window.fetch = originalFetch;
+            }
+            assertEqual(rejected, true, "Repeated pagination must fail safely");
+          }],
         ];
 
         try {
