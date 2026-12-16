@@ -173,6 +173,44 @@
         "failedRun": "https://github.com/microsoft/vscode/actions/runs/49680261232",
         "baseHistory": "https://api.github.com/repos/microsoft/vscode/actions/workflows/4196599/runs?branch=main&event=push&status=completed&per_page=20"
       }
+    },
+    {
+      "id": "live-typescript-same-commit-failure-then-pass",
+      "description": "Live GitHub evidence: the same lint job and step failed, then passed in a later workflow run on the same pull request commit.",
+      "failure": {
+        "jobName": "lint (noembed)",
+        "stepName": "Run npx hereby lint"
+      },
+      "baseRecords": [
+        {
+          "jobName": "lint (noembed)",
+          "stepName": "Run npx hereby lint",
+          "conclusion": "success"
+        }
+      ],
+      "sameCommitRecords": [
+        {
+          "jobName": "lint (noembed)",
+          "stepName": "Run npx hereby lint",
+          "conclusion": "failure",
+          "attempt": 1,
+          "runCreatedAt": "2026-12-15T22:25:43Z"
+        },
+        {
+          "jobName": "lint (noembed)",
+          "stepName": "Run npx hereby lint",
+          "conclusion": "success",
+          "attempt": 1,
+          "runCreatedAt": "2026-12-15T22:25:48Z"
+        }
+      ],
+      "expectedVerdict": "Possibly flaky",
+      "source": {
+        "pullRequest": "https://github.com/microsoft/TypeScript/pull/65293",
+        "failedRun": "https://github.com/microsoft/TypeScript/actions/runs/49662939977",
+        "laterPassingRun": "https://github.com/microsoft/TypeScript/actions/runs/49662953492",
+        "baseRun": "https://github.com/microsoft/TypeScript/actions/runs/49653080142"
+      }
     }
   ]
 }
