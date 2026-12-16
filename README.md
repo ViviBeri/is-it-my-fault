@@ -79,7 +79,7 @@ Do not paste a token into a shared device or an untrusted browser. A token enter
 
 ## Tests and shared fixtures
 
-Open `tests.html` in a browser. The current browser test runner covers verdict priority, name matching, matrix-job distinction, pull request URL parsing, and selection of the latest completed push run.
+Open `tests.html` in a browser. The browser test runner contains 10 focused unit tests plus 6 shared conformance fixtures (16 checks total). It covers verdict priority, name matching, matrix-job distinction, pull request URL parsing, base-run selection, and every case in the shared fixture file. The fixture checks are loaded from this Pages site and run automatically.
 
 The shared cross-client cases are in [fixtures/verdict-cases.json](fixtures/verdict-cases.json). Any future Flutter or Compose implementation must produce the fixture's expected verdict for each case. Add a regression case whenever a verdict rule changes or a defect is fixed.
 
