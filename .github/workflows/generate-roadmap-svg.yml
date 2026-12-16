@@ -50,13 +50,14 @@ jobs:
 
       - name: Commit generated SVG
         run: |
-          if git diff --quiet -- docs/project-roadmap.svg; then
+          git add -f docs/project-roadmap.svg
+
+          if git diff --cached --quiet -- docs/project-roadmap.svg; then
             echo "Generated SVG is unchanged."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/project-roadmap.svg
           git commit -m "Generate roadmap SVG"
           git push origin HEAD:main
