@@ -115,15 +115,15 @@ The shared contract should be expressed as platform-neutral documentation and re
 | Item | Status | Evidence |
 |---|---|---|
 | Preserve GitHub Pages V1 | Complete | Existing static client remains the reference implementation |
-| Latest GitHub Pages deployment | Complete | [Deployment run #54](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743736993) completed successfully for commit `ab23cf6` |
+| Latest GitHub Pages deployment | Complete | [Deployment run #56](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49744136442) completed successfully for commit `20612fe` |
 | Document shared product contract | Complete | `docs/PRODUCT_CONTRACT.md` |
 | Add shared verdict fixtures | Complete | `fixtures/verdict-cases.json` contains nine cross-client cases |
-| Run shared fixtures in browser test page | 26/26 passed in desktop Chromium CI | [Browser tests #44](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743738969) |
+| Run shared fixtures in browser test page | 26/26 passed in desktop Chromium CI | [Browser tests #46](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49744138315) |
 | Validate on a real Android browser | Pending | Desktop Chromium CI passed; real Android device/browser check is still required |
 | Validate representative live GitHub PR scenarios | Partially validated | TypeScript PR #65367 confirms a failed PR step with a passing base step; TypeScript PR #65293 confirms a failed step followed by a pass on the same commit; VS Code PR #353746 confirms missing base history remains inconclusive. A live base-failure case remains open. |
 | PWA, Flutter, Jetpack Compose | Planned | Blocked on V1 validation gates |
 
-The browser test runner has been executed in GitHub Actions using headless Chromium. Browser tests #44 passed 26/26 checks on commit `ab23cf6`, including the Node.js 24-compatible action upgrade, nine shared fixtures, password-only token input, non-GitHub host rejection, and no uncaught browser JavaScript errors: [CI run #44](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743738969). GitHub Pages deployment #54 also succeeded for the same commit: [deployment #54](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743736993). Historical run #39 failed because its assertion expected 25 checks but the suite contained 26; #44 confirms the corrected count passes.
+The browser test runner has been executed in GitHub Actions using headless Chromium. Browser tests #46 passed 26/26 checks on commit `20612fe`, including the Node.js 24-compatible action upgrade, nine shared fixtures, password-only token input, non-GitHub host rejection, and no uncaught browser JavaScript errors: [CI run #46](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49744138315). GitHub Pages deployment #56 also succeeded for the same commit: [deployment #56](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49744136442). Historical run #39 failed because its assertion expected 25 checks but the suite contained 26; #46 confirms the corrected count passes.
 
 ## Delivery phases and acceptance gates
 
@@ -209,7 +209,7 @@ The browser test runner has been executed in GitHub Actions using headless Chrom
 
 ## Immediate next actions
 
-1. Desktop Chromium regression run #44 passed all 26 checks and Pages deployment #54 succeeded on commit `ab23cf6`: [browser CI #44](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743738969) · [Pages deployment #54](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743736993).
+1. Desktop Chromium regression run #46 passed all 26 checks and Pages deployment #56 succeeded on commit `20612fe`: [browser CI #46](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49744138315) · [Pages deployment #56](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49744136442).
 2. Verify the live Pages app and test runner on a real Android browser; this remains a device-level acceptance gate.
 3. Validate a live base-branch-failure scenario; retain the three evidence-backed PR cases as regression fixtures.
 4. Add regression fixtures for any defects found during live validation.
