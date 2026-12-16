@@ -1,0 +1,68 @@
+{
+  "contractVersion": "1.0",
+  "description": "Shared verdict conformance cases for web, Flutter, and Jetpack Compose clients.",
+  "cases": [
+    {
+      "id": "base-step-failed",
+      "description": "A matching base-branch step failed; base evidence takes priority.",
+      "failure": { "jobName": "Build (ubuntu-latest)", "stepName": "Run tests" },
+      "baseRecords": [
+        { "jobName": "Build (ubuntu-latest)", "stepName": "Run tests", "conclusion": "failure" }
+      ],
+      "sameCommitRecords": [
+        { "jobName": "Build (ubuntu-latest)", "stepName": "Run tests", "conclusion": "failure", "attempt": 1 },
+        { "jobName": "Build (ubuntu-latest)", "stepName": "Run tests", "conclusion": "success", "attempt": 2 }
+      ],
+      "expectedVerdict": "Probably not yours"
+    },
+    {
+      "id": "same-commit-failed-then-passed",
+      "description": "A matching step failed and then passed on the same pull request commit.",
+      "failure": { "jobName": "Build (ubuntu-latest)", "stepName": "Run tests" },
+      "baseRecords": [],
+      "sameCommitRecords": [
+        { "jobName": "Build (ubuntu-latest)", "stepName": "Run tests", "conclusion": "failure", "attempt": 1, "runCreatedAt": "2026-01-01T10:00:00Z" },
+        { "jobName": "Build (ubuntu-latest)", "stepName": "Run tests", "conclusion": "success", "attempt": 2, "runCreatedAt": "2026-01-01T10:00:00Z" }
+      ],
+      "expectedVerdict": "Possibly flaky"
+    },
+    {
+      "id": "matching-base-step-passed",
+      "description": "The comparable base-branch step exists and did not fail.",
+      "failure": { "jobName": "Build (ubuntu-latest)", "stepName": "Run tests" },
+      "baseRecords": [
+        { "jobName": "Build (ubuntu-latest)", "stepName": "Run tests", "conclusion": "success" }
+      ],
+      "sameCommitRecords": [],
+      "expectedVerdict": "Check your change"
+    },
+    {
+      "id": "no-comparable-evidence",
+      "description": "No matching base or same-commit history is available.",
+      "failure": { "jobName": "Build (ubuntu-latest)", "stepName": "Run tests" },
+      "baseRecords": [],
+      "sameCommitRecords": [],
+      "expectedVerdict": "Not enough data"
+    },
+    {
+      "id": "matrix-label-is-distinct",
+      "description": "A different matrix job label is not treated as a matching job.",
+      "failure": { "jobName": "Build (windows-latest)", "stepName": "Run tests" },
+      "baseRecords": [
+        { "jobName": "Build (ubuntu-latest)", "stepName": "Run tests", "conclusion": "success" }
+      ],
+      "sameCommitRecords": [],
+      "expectedVerdict": "Not enough data"
+    },
+    {
+      "id": "normalised-whitespace-and-case",
+      "description": "Job and step matching ignores case and repeated whitespace.",
+      "failure": { "jobName": " BUILD   (UBUNTU-LATEST) ", "stepName": "run   tests" },
+      "baseRecords": [
+        { "jobName": "Build (ubuntu-latest)", "stepName": "Run tests", "conclusion": "success" }
+      ],
+      "sameCommitRecords": [],
+      "expectedVerdict": "Check your change"
+    }
+  ]
+}
