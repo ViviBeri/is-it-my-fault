@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Verdict tests · Is it my fault?</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <script src="tests.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./">Is it my fault?</a>
+    <span class="version">Browser test runner</span>
+  </header>
+  <main class="container">
+    <section class="intro">
+      <p class="eyebrow">LOCAL VERDICT TESTS</p>
+      <h1>Version 1 test results</h1>
+      <p class="intro-copy">These tests run in this browser and do not call GitHub or need a token.</p>
+    </section>
+    <section class="panel">
+      <button id="run-tests" type="button">Run tests</button>
+      <p id="test-summary" class="status" role="status" aria-live="polite">Waiting to run.</p>
+      <ol id="test-results" class="evidence-list"></ol>
+    </section>
+  </main>
+</body>
+</html>
