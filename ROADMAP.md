@@ -50,12 +50,12 @@ The shared contract should be expressed as platform-neutral documentation and re
 | Preserve GitHub Pages V1 | Complete | Existing static client remains the reference implementation |
 | Document shared product contract | Complete | `docs/PRODUCT_CONTRACT.md` |
 | Add shared verdict fixtures | Complete | `fixtures/verdict-cases.json` contains six cross-client cases |
-| Run shared fixtures in browser test page | Complete in desktop Chromium CI | [18/18 checks passed in Chromium](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49724317125) |
+| Run shared fixtures in browser test page | Complete in desktop Chromium CI | [19/19 checks passed in Chromium](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49724986485) |
 | Validate on a real Android browser | Pending | Desktop Chromium CI passed; real Android device/browser check is still required |
 | Validate representative live GitHub PR scenarios | Pending | Requires live API scenario checks with known failed, rerun, base-pass, and insufficient-evidence cases |
 | PWA, Flutter, Jetpack Compose | Planned | Blocked on V1 validation gates |
 
-The browser test runner has been executed in GitHub Actions using headless Chromium. The latest observed run passed 18/18 checks, including timeout classification and newest eligible base-run selection: [CI run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49724317125).
+The browser test runner has been executed in GitHub Actions using headless Chromium. The latest observed run passed 19/19 checks, including timeout classification, newest eligible base-run selection, and missing job-detail handling: [CI run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49724986485).
 
 ## Delivery phases and acceptance gates
 
@@ -77,7 +77,7 @@ The browser test runner has been executed in GitHub Actions using headless Chrom
 
 ### V1.1 — Reliability and accessibility
 
-**Status: In progress.** Base-branch workflow history now uses the existing pagination client, the UI exposes keyboard focus and clearer live-region semantics, and regression coverage includes timed-out base steps and newest eligible run selection.
+**Status: In progress.** Base-branch workflow history now uses the pagination client; the UI exposes keyboard focus and clearer live-region semantics; failed runs without job records remain explicitly inconclusive; regression coverage includes timeout classification and newest eligible run selection.
 
 **Scope**
 - Improve error states and evidence explanations based on V1 testing.
