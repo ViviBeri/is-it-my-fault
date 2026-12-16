@@ -49,13 +49,13 @@ The shared contract should be expressed as platform-neutral documentation and re
 |---|---|---|
 | Preserve GitHub Pages V1 | Complete | Existing static client remains the reference implementation |
 | Document shared product contract | Complete | `docs/PRODUCT_CONTRACT.md` |
-| Add shared verdict fixtures | Complete | `fixtures/verdict-cases.json` contains eight cross-client cases |
-| Run shared fixtures in browser test page | 22/22 passed; expanded 24-check run pending | [Latest completed Chromium run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49728356724) |
+| Add shared verdict fixtures | Complete | `fixtures/verdict-cases.json` contains nine cross-client cases |
+| Run shared fixtures in browser test page | 22/22 passed; expanded 25-check run pending | [Latest completed Chromium run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49728356724) |
 | Validate on a real Android browser | Pending | Desktop Chromium CI passed; real Android device/browser check is still required |
-| Validate representative live GitHub PR scenarios | Partially validated | TypeScript PR #65367 confirms a failed PR step with a passing base step; VS Code PR #353746 confirms missing base history remains inconclusive. Live rerun and base-failure cases remain open. |
+| Validate representative live GitHub PR scenarios | Partially validated | TypeScript PR #65367 confirms a failed PR step with a passing base step; TypeScript PR #65293 confirms a failed step followed by a pass on the same commit; VS Code PR #353746 confirms missing base history remains inconclusive. A live base-failure case remains open. |
 | PWA, Flutter, Jetpack Compose | Planned | Blocked on V1 validation gates |
 
-The browser test runner has been executed in GitHub Actions using headless Chromium. The latest completed run passed 22/22 checks, including pagination safety, accessibility attributes, keyboard focus visibility, and a 320px viewport check: [CI run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49728356724). An expanded 24-check run includes two real GitHub PR evidence fixtures and is currently pending.
+The browser test runner has been executed in GitHub Actions using headless Chromium. The latest completed run passed 22/22 checks, including pagination safety, accessibility attributes, keyboard focus visibility, and a 320px viewport check: [CI run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49728356724). An expanded 25-check run includes three real GitHub PR evidence fixtures and is currently pending.
 
 ## Delivery phases and acceptance gates
 
@@ -65,7 +65,7 @@ The browser test runner has been executed in GitHub Actions using headless Chrom
 - Keep `index.html`, `style.css`, `app.js`, and `tests.html` as the live web implementation.
 - Validate the published app on a real Android browser.
 - Run the existing verdict tests and verify the visible pass/fail result.
-- Test representative public pull requests: base-branch failure, same-commit failure followed by pass, comparable passing base run, and insufficient evidence. Two evidence-backed cases are recorded; live rerun/flaky and base-branch-failure cases remain to be validated.
+- Test representative public pull requests: base-branch failure, same-commit failure followed by pass, comparable passing base run, and insufficient evidence. Three evidence-backed cases are recorded, including a same-commit failed-then-passed rerun; a live base-branch-failure case remains to be validated.
 - Verify pagination, rerun handling, workflow-specific base history, rate-limit messaging, and token handling against live GitHub API responses.
 - Record known limitations rather than silently guessing when evidence is missing.
 
@@ -141,8 +141,8 @@ The browser test runner has been executed in GitHub Actions using headless Chrom
 
 ## Immediate next actions
 
-1. Complete the expanded 24-check Chromium regression run and verify the Pages deployment.
+1. Complete the expanded 25-check Chromium regression run and verify the Pages deployment.
 2. Verify the Pages app and test runner on Android.
-3. Validate live rerun/flaky and base-branch-failure scenarios; keep the two evidence-backed PR cases as regression fixtures.
+3. Validate a live base-branch-failure scenario; retain the three evidence-backed PR cases as regression fixtures.
 4. Add further shared fixtures for any defects found in live scenarios.
 5. Start PWA work only after the V1 validation gate is met.
