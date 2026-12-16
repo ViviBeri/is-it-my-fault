@@ -7,7 +7,141 @@
   <title>Verdict tests · Is it my fault?</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
-  <script src="tests.js" defer></script>
+  <script defer>
+    (() => {
+      "use strict";
+
+      function assertEqual(actual, expected, message) {
+        if (actual !== expected) {
+          throw new Error(message + " — expected " + expected + ", got " + actual);
+        }
+      }
+
+      function runTests() {
+        const api = window.IITMF;
+        const V = api.VERDICTS;
+        const failure = { jobName: "Build (ubuntu-latest)", stepName: "Run tests" };
+        const basePassed = [{
+          jobName: failure.jobName,
+          stepName: failure.stepName,
+          conclusion: "success"
+        }];
+        const baseFailed = [{
+          jobName: failure.jobName,
+          stepName: failure.stepName,
+          conclusion: "failure"
+        }];
+        const failedAttempt = [{
+          jobName: failure.jobName,
+          stepName: failure.stepName,
+          conclusion: "failure",
+          attempt: 1,
+          runCreatedAt: "2026-01-01T10:00:00Z"
+        }];
+        const failedThenPassed = failedAttempt.concat([{
+          jobName: failure.jobName,
+          stepName: failure.stepName,
+          conclusion: "success",
+          attempt: 2,
+          runCreatedAt: "2026-01-01T10:00:00Z"
+        }]);
+
+        const tests = [
+          ["Priority 1: same step failed on base branch", () =>
+            assertEqual(api.classifyFailure(failure, baseFailed, failedThenPassed).verdict, V.NOT_YOURS, "Base failure takes priority")],
+          ["Priority 2: same commit failed then passed", () =>
+            assertEqual(api.classifyFailure(failure, [], failedThenPassed).verdict, V.FLAKY, "Rerun pass indicates possible flakiness")],
+          ["Priority 3: comparable base step passed", () =>
+            assertEqual(api.classifyFailure(failure, basePassed, []).verdict, V.CHECK_CHANGE, "Comparable passing base step")],
+          ["Priority 4: no comparable evidence", () =>
+            assertEqual(api.classifyFailure(failure, [], []).verdict, V.NOT_ENOUGH, "No history must remain inconclusive")],
+          ["Job and step matching ignores case and repeated whitespace", () =>
+            assertEqual(api.classifyFailure({
+              jobName: " BUILD   (UBUNTU-LATEST) ",
+              stepName: "run   tests"
+            }, basePassed, []).verdict, V.CHECK_CHANGE, "Normalised names should match")],
+          ["Different matrix job is not treated as the same job", () =>
+            assertEqual(api.classifyFailure({
+              jobName: "Build (windows-latest)",
+              stepName: "Run tests"
+            }, basePassed, []).verdict, V.NOT_ENOUGH, "Matrix labels distinguish jobs")],
+          ["Later run passing after earlier run failure is flaky", () =>
+            assertEqual(api.classifyFailure(failure, [], [
+              {
+                jobName: failure.jobName,
+                stepName: failure.stepName,
+                conclusion: "failure",
+                attempt: 1,
+                runCreatedAt: "2026-01-01T10:00:00Z"
+              },
+              {
+                jobName: failure.jobName,
+                stepName: failure.stepName,
+                conclusion: "success",
+                attempt: 1,
+                runCreatedAt: "2026-01-01T11:00:00Z"
+              }
+            ]).verdict, V.FLAKY, "Chronologically later success should be detected")],
+          ["Pull request URL parser accepts standard GitHub URL", () => {
+            const parsed = api.parsePullRequestUrl("https://github.com/owner/repo/pull/42");
+            assertEqual(parsed.owner, "owner", "Owner");
+            assertEqual(parsed.repo, "repo", "Repository");
+            assertEqual(parsed.number, 42, "Pull request number");
+          }],
+          ["Pull request URL parser rejects non-GitHub host", () => {
+            let rejected = false;
+            try { api.parsePullRequestUrl("https://example.com/owner/repo/pull/42"); }
+            catch { rejected = true; }
+            assertEqual(rejected, true, "Non-GitHub URL must be rejected");
+          }],
+          ["Latest completed push run ignores cancelled and pull request runs", () => {
+            const selected = api.latestCompletedPushRun([
+              {
+                id: 1, event: "push", status: "completed",
+                conclusion: "cancelled", updated_at: "2026-01-03T00:00:00Z"
+              },
+              {
+                id: 2, event: "pull_request", status: "completed",
+                conclusion: "success", updated_at: "2026-01-04T00:00:00Z"
+              },
+              {
+                id: 3, event: "push", status: "completed",
+                conclusion: "success", updated_at: "2026-01-02T00:00:00Z"
+              }
+            ]);
+            assertEqual(selected.id, 3, "Only eligible completed push runs should be selected");
+          })
+        ];
+
+        const list = document.getElementById("test-results");
+        const summary = document.getElementById("test-summary");
+        list.replaceChildren();
+        let passed = 0;
+
+        for (const [name, test] of tests) {
+          const item = document.createElement("li");
+          try {
+            test();
+            item.textContent = "PASS — " + name;
+            item.style.color = "var(--success)";
+            passed += 1;
+          } catch (error) {
+            item.textContent = "FAIL — " + name + ": " + error.message;
+            item.style.color = "var(--danger)";
+          }
+          list.append(item);
+        }
+
+        summary.className = "status " + (passed === tests.length ? "success" : "error");
+        summary.textContent = passed + " / " + tests.length + " tests passed.";
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("run-tests").addEventListener("click", runTests);
+        runTests();
+      });
+    })();
+  </script>
 </head>
 <body>
   <header class="site-header">
