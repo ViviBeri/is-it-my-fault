@@ -17,14 +17,10 @@ try {
   await page.locator("#analyse-button").click();
 
   await page.waitForFunction(() => {
-    const status = document.querySelector("#status")?.textContent || "";
-    return status.startsWith("Analysis complete.") ||
-      status.includes("GitHub") ||
-      status.includes("Network request failed") ||
-      status.includes("not found") ||
-      status.includes("denied") ||
-      status.includes("rate limit");
-  }, { timeout: 90_000 });
+    const status = document.querySelector("#status");
+    return status?.textContent?.startsWith("Analysis complete.") ||
+      status?.classList.contains("error");
+  }, { timeout: 120_000 });
 
   const status = await page.locator("#status").innerText();
   if (!status.startsWith("Analysis complete.")) {
