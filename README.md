@@ -2,7 +2,7 @@
 
 A static GitHub Pages app that compares failed GitHub Actions jobs on a pull request with base-branch and same-commit workflow history.
 
-> **Status: V1 published; validation in progress.** The JavaScript/CSS web app remains the production reference client. Its verdicts are evidence-based heuristics, not proof of causation. Live GitHub API scenarios and Android browser behaviour still require validation.
+> **Status: V1 published; desktop Chromium CI and the latest GitHub Pages deployment verified on 16 December 2026.** Real Android-device validation and the remaining live GitHub API scenario checks are still outstanding. The JavaScript/CSS web app remains the production reference client. Its verdicts are evidence-based heuristics, not proof of causation. Live GitHub API scenarios and Android browser behaviour still require validation.
 
 ## Architecture
 
@@ -79,11 +79,18 @@ Do not paste a token into a shared device or an untrusted browser. A token enter
 
 ## Tests and shared fixtures
 
-Open `tests.html` in a browser. The browser test runner contains 17 focused unit tests plus 9 shared conformance fixtures (26 checks total). It covers verdict priority, name matching, matrix-job distinction, pull request URL parsing, base-run selection, pagination safety, and every case in the shared fixture file. The fixture checks are loaded from this Pages site and run automatically. A GitHub Actions Chromium workflow also executes the real browser test page on pushes and pull requests. The latest Chromium run passed all 26 checks, including pagination safety, a full mocked GitHub analysis flow, accessibility attributes, keyboard focus, 320px viewport overflow, and nine shared verdict fixtures: [Browser tests run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49738518346). This is desktop Chromium CI, not a substitute for Android device testing.
+Open `tests.html` in a browser. The browser test runner contains 17 focused unit tests plus 9 shared conformance fixtures (26 checks total). It covers verdict priority, name matching, matrix-job distinction, pull request URL parsing, base-run selection, pagination safety, and every case in the shared fixture file. The fixture checks are loaded from this Pages site and run automatically. A GitHub Actions Chromium workflow also executes the real browser test page on pushes and pull requests. The latest Chromium run, Browser tests #44, passed all 26 checks: [Browser tests #44](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743738969). The run on commit `ab23cf6` also confirms the Node.js 24-compatible action upgrade, successful Chromium installation, all 26 regression checks, nine shared JSON fixtures, password-only token input, rejection of non-GitHub hosts, and no uncaught browser JavaScript errors. The matching GitHub Pages deployment #54 also succeeded: [Pages deployment #54](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743736993). This is desktop Chromium CI, not a substitute for Android device testing.
 
 The shared cross-client cases are in [fixtures/verdict-cases.json](fixtures/verdict-cases.json). Any future Flutter or Compose implementation must produce the fixture's expected verdict for each case. Add a regression case whenever a verdict rule changes or a defect is fixed.
 
 Passing local tests does not verify live GitHub API access, pagination, token permissions, rerun retrieval, GitHub Pages deployment, or every repository configuration.
+
+## Latest CI verification — 16 December 2026
+
+- Browser tests #44 passed on commit `ab23cf6`: 26/26 checks passed. The run verified the Node.js 24-compatible workflow action upgrade, Playwright/Chromium installation, nine shared JSON fixtures, password-only token input, rejection of non-GitHub hosts, and absence of uncaught browser JavaScript errors. [View Browser tests #44](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743738969).
+- GitHub Pages deployment #54 completed successfully for the same commit. [View deployment #54](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743736993).
+- Historical Browser tests #39 failed because the runner expected 25 checks while the actual suite contained 26 (`26 !== 25`). This was a stale test-count assertion, not a product verdict failure. The later #44 run passed all 26 checks.
+- These results verify desktop headless Chromium CI and deployment only. They do not replace a real Android browser/device check or the remaining live GitHub API scenario validation.
 
 ## Privacy and permissions
 
