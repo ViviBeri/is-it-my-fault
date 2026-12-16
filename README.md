@@ -18,9 +18,21 @@ The current web app will not be replaced by the mobile clients. SwiftUI and Qt/Q
 
 See [ROADMAP.md](ROADMAP.md) for phases, acceptance gates, and the detailed top-down milestone flowchart, and [docs/PRODUCT_CONTRACT.md](docs/PRODUCT_CONTRACT.md) for the platform-neutral behaviour every client must follow.
 
-## Detailed milestone flowchart
+## Automated roadmap SVG
 
-The top-down Mermaid milestone flowchart, including phase dependencies, acceptance gates, remediation loops, and release decisions, is maintained in [ROADMAP.md — Detailed milestone flowchart](ROADMAP.md#detailed-milestone-flowchart). It is the delivery source of truth; keep the diagram and milestone exit checklist aligned when the roadmap changes.
+The project roadmap diagram is generated from the Mermaid source in `docs/project-roadmap.mmd` and published as an SVG:
+
+![Project roadmap and delivery milestones](docs/project-roadmap.svg)
+
+GitHub Actions workflow: [Generate roadmap SVG](.github/workflows/generate-roadmap-svg.yml).
+
+- Runs when the README, Mermaid source, renderer configuration, or workflow changes on `main`.
+- Runs automatically every Monday at 06:17 UTC and can be started manually with **Actions → Generate roadmap SVG → Run workflow**.
+- Renders `docs/project-roadmap.svg` with Mermaid CLI and verifies that the output is a non-empty SVG.
+- Commits the generated SVG to this repository using the workflow's `GITHUB_TOKEN` with `contents: write` permission. No personal access token or external service is required.
+- The generated SVG is not itself a source file. Edit `docs/project-roadmap.mmd`, then let the workflow regenerate the image.
+
+The full milestone exit criteria and acceptance gates remain documented in [ROADMAP.md](ROADMAP.md#detailed-milestone-flowchart).
 
 ## What it does
 
