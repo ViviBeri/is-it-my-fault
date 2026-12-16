@@ -2,7 +2,13 @@
 
 A static GitHub Pages app that compares failed GitHub Actions jobs on a pull request with base-branch and rerun history.
 
-> **Status: Version 1 in development.** The source files are provided for browser testing. The app has not yet been tested against live repositories from a real mobile browser. Do not treat its verdicts as proof of causation.
+> **Status: V1 published; validation in progress.** The existing web app remains the reference implementation. Validate it against real pull requests and on a mobile browser before relying on its verdicts. Verdicts are evidence-based heuristics, not proof of causation.
+
+## Roadmap
+
+The project follows a **web-first** architecture: preserve the current JavaScript/CSS GitHub Pages V1, harden and validate it, then add a PWA, a Flutter mobile client, and later a separate Jetpack Compose Android client.
+
+See [ROADMAP.md](ROADMAP.md) for the architecture decision, phase scope, shared product contract, and acceptance gates.
 
 ## What it does
 
@@ -28,18 +34,13 @@ These labels are heuristics. A base-branch failure does not prove that a pull re
 - `style.css` — responsive layout.
 - `app.js` — GitHub API integration, history collection, verdict logic, and rendering.
 - `tests.html` — self-contained local browser-based verdict tests.
+- `ROADMAP.md` — approved web-first architecture and phased client roadmap.
 
 ## Run on Android
 
-You do not need a PC or build tools.
-
-1. Enable GitHub Pages for this repository: **Settings → Pages → Deploy from a branch**.
-2. Select branch `main` and folder `/ (root)`, then save.
-3. Open the published Pages URL on your phone.
-4. Open `tests.html` on the same Pages site and confirm the verdict unit tests.
-5. Test against a public pull request with known Actions failures before relying on the results.
-
-GitHub Pages may take a few minutes to publish after a commit.
+1. Open the published Pages URL on your phone.
+2. Open `tests.html` on the same Pages site and confirm the verdict unit tests.
+3. Test against a public pull request with known Actions failures before relying on the results.
 
 ## GitHub token
 
