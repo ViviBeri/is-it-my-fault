@@ -72,14 +72,14 @@ Do not paste a token into a shared device or an untrusted browser. A token enter
 - Matrix jobs are matched using their displayed job names and step names. Different matrix labels are treated as different jobs.
 - Rerun attempts are inspected where GitHub exposes them. Missing attempts or unavailable job details reduce confidence.
 - Base-branch comparison is scoped to the matching workflow and push event; all pages of that workflow's run history are now inspected before selecting the latest eligible run.
-- A job failure without failed-step detail is represented by a job-level placeholder and will normally receive **Not enough data**.
+- A job failure without failed-step detail is represented by a job-level placeholder and will normally receive **Not enough data**. If a failed workflow run returns no job records, the app reports missing job details and does not present the run as clean.
 - Fork pull requests and private repositories may have restricted workflow visibility.
 - Real Android browser validation and representative live PR scenario validation remain outstanding.
 - The app does not trigger workflows, change pull requests, write to repositories, or create GitHub checks.
 
 ## Tests and shared fixtures
 
-Open `tests.html` in a browser. The browser test runner contains 12 focused unit tests plus 6 shared conformance fixtures (18 checks total). It covers verdict priority, name matching, matrix-job distinction, pull request URL parsing, base-run selection, and every case in the shared fixture file. The fixture checks are loaded from this Pages site and run automatically. A GitHub Actions Chromium workflow also executes the real browser test page on pushes and pull requests. The latest Chromium run passed all 18 checks, including the two V1.1 regression cases: [Browser tests run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49724317125). This is desktop Chromium CI, not a substitute for Android device testing.
+Open `tests.html` in a browser. The browser test runner contains 13 focused unit tests plus 6 shared conformance fixtures (19 checks total). It covers verdict priority, name matching, matrix-job distinction, pull request URL parsing, base-run selection, and every case in the shared fixture file. The fixture checks are loaded from this Pages site and run automatically. A GitHub Actions Chromium workflow also executes the real browser test page on pushes and pull requests. The latest Chromium run passed all 19 checks, including pagination, timeout classification, newest eligible base-run selection, and missing job-detail handling: [Browser tests run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49724986485). This is desktop Chromium CI, not a substitute for Android device testing.
 
 The shared cross-client cases are in [fixtures/verdict-cases.json](fixtures/verdict-cases.json). Any future Flutter or Compose implementation must produce the fixture's expected verdict for each case. Add a regression case whenever a verdict rule changes or a defect is fixed.
 
