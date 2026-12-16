@@ -29,18 +29,18 @@
         <input id="pr-url" name="prUrl" type="url" inputmode="url" autocomplete="url"
           placeholder="https://github.com/owner/repository/pull/123" required>
         <label for="github-token">GitHub fine-grained token <span class="optional">(optional for public repositories)</span></label>
-        <input id="github-token" name="token" type="password" autocomplete="off"
+        <input id="github-token" name="token" type="password" autocomplete="off" aria-describedby="token-note"
           placeholder="github_pat_..." spellcheck="false">
-        <p class="field-note">Use read-only Actions and Pull requests permissions. The token stays in this page's memory and is never saved or added to the URL. Reloading the page clears it.</p>
+        <p id="token-note" class="field-note">Use read-only Actions and Pull requests permissions. The token stays in this page's memory and is never saved or added to the URL. Reloading the page clears it.</p>
         <div class="actions">
           <button id="analyse-button" type="submit">Analyse checks</button>
           <button id="clear-token" class="button-secondary" type="button">Clear token</button>
         </div>
       </form>
-      <div id="status" class="status" role="status" aria-live="polite">Ready. No data has been requested.</div>
+      <div id="status" class="status" role="status" aria-live="polite" aria-atomic="true">Ready. No data has been requested.</div>
     </section>
 
-    <section id="results" aria-live="polite" aria-label="Analysis results"></section>
+    <section id="results" aria-live="polite" aria-atomic="true" aria-label="Analysis results"></section>
 
     <section class="legend panel">
       <h2>How verdicts work</h2>
