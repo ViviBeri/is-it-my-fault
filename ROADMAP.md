@@ -50,12 +50,12 @@ The shared contract should be expressed as platform-neutral documentation and re
 | Preserve GitHub Pages V1 | Complete | Existing static client remains the reference implementation |
 | Document shared product contract | Complete | `docs/PRODUCT_CONTRACT.md` |
 | Add shared verdict fixtures | Complete | `fixtures/verdict-cases.json` contains six cross-client cases |
-| Run shared fixtures in browser test page | Complete in desktop Chromium CI | `tests.html` loads the fixture file; [Actions run #1 passed all 16 checks](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49721971758) |
+| Run shared fixtures in browser test page | Complete in desktop Chromium CI | Shared fixture cases passed in Chromium; V1.1 expands the suite to 18 checks |
 | Validate on a real Android browser | Pending | Desktop Chromium CI passed; real Android device/browser check is still required |
 | Validate representative live GitHub PR scenarios | Pending | Requires live API scenario checks with known failed, rerun, base-pass, and insufficient-evidence cases |
 | PWA, Flutter, Jetpack Compose | Planned | Blocked on V1 validation gates |
 
-Implementation in the repository is not equivalent to a passing runtime test. The shared-fixture test harness has been committed, but its live browser execution has not yet been independently observed.
+The browser test runner has been executed in GitHub Actions using headless Chromium. The observed run passed 16/16 checks; the V1.1 regression additions raise the expected suite to 18 checks and are being validated by CI.
 
 ## Delivery phases and acceptance gates
 
@@ -76,6 +76,8 @@ Implementation in the repository is not equivalent to a passing runtime test. Th
 - No critical mobile layout, security, or data-classification defect remains.
 
 ### V1.1 — Reliability and accessibility
+
+**Status: In progress.** Base-branch workflow history now uses the existing pagination client, the UI exposes keyboard focus and clearer live-region semantics, and regression coverage includes timed-out base steps and newest eligible run selection.
 
 **Scope**
 - Improve error states and evidence explanations based on V1 testing.
@@ -139,8 +141,8 @@ Implementation in the repository is not equivalent to a passing runtime test. Th
 
 ## Immediate next actions
 
-1. Preserve the current V1 deployment and source files.
+1. Complete the V1.1 Chromium regression run and deploy the static changes.
 2. Verify the Pages app and test runner on Android.
 3. Complete live GitHub API scenario validation and document results.
-4. Add shared verdict fixtures and a platform-neutral contract before Flutter implementation.
-5. Start Flutter only after the V1 acceptance gate is met.
+4. Add further shared fixtures for any defects found in live scenarios.
+5. Start PWA work only after the V1 validation gate is met.
