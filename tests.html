@@ -55,6 +55,37 @@
               stepName: failure.stepName,
               conclusion: "timed_out"
             }], []).verdict, V.NOT_YOURS, "A timed-out base step is failure evidence")],
+          ["Failed runs without job details remain inconclusive", () => {
+            const output = document.createElement("div");
+            api.renderResults({
+              repository: "actions/checkout",
+              pullNumber: 2624,
+              pullTitle: "Example pull request",
+              pullUrl: "https://github.com/actions/checkout/pull/2624",
+              headSha: "a".repeat(40),
+              baseBranch: "main",
+              prRunCount: 4,
+              failedRunCount: 4,
+              failedJobs: [],
+              runsWithoutJobDetails: [{
+                runId: 123,
+                runUrl: "https://github.com/actions/checkout/actions/runs/123",
+                workflowName: "Build and Test",
+                conclusion: "failure",
+                runAttempt: 1
+              }]
+            }, output);
+            assertEqual(
+              output.textContent.includes("4 failed workflow run(s) did not return job details."),
+              true,
+              "Missing job details must be disclosed"
+            );
+            assertEqual(
+              output.textContent.includes("No verdict can be assigned from this data."),
+              true,
+              "Missing job data must remain inconclusive"
+            );
+          }],
           ["Priority 2: same commit failed then passed", () =>
             assertEqual(api.classifyFailure(failure, [], failedThenPassed).verdict, V.FLAKY, "Rerun pass indicates possible flakiness")],
           ["Priority 3: comparable base step passed", () =>
