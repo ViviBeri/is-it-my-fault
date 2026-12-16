@@ -79,7 +79,7 @@ Do not paste a token into a shared device or an untrusted browser. A token enter
 
 ## Tests and shared fixtures
 
-Open `tests.html` in a browser. The browser test runner contains 10 focused unit tests plus 6 shared conformance fixtures (16 checks total). It covers verdict priority, name matching, matrix-job distinction, pull request URL parsing, base-run selection, and every case in the shared fixture file. The fixture checks are loaded from this Pages site and run automatically.
+Open `tests.html` in a browser. The browser test runner contains 10 focused unit tests plus 6 shared conformance fixtures (16 checks total). It covers verdict priority, name matching, matrix-job distinction, pull request URL parsing, base-run selection, and every case in the shared fixture file. The fixture checks are loaded from this Pages site and run automatically. A GitHub Actions Chromium workflow also executes the real browser test page on pushes and pull requests. The first observed run passed all 16 checks: [Browser tests run #1](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49721971758). This is desktop Chromium CI, not a substitute for Android device testing.
 
 The shared cross-client cases are in [fixtures/verdict-cases.json](fixtures/verdict-cases.json). Any future Flutter or Compose implementation must produce the fixture's expected verdict for each case. Add a regression case whenever a verdict rule changes or a defect is fixed.
 
