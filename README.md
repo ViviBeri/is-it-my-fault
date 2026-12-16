@@ -1,81 +1,77 @@
 # Is it my fault?
 
-Understand whether failed GitHub Actions checks are related to your pull request.
+A static GitHub Pages app that compares failed GitHub Actions jobs on a pull request with base-branch and rerun history.
 
-> **Status: In development.** This project is not ready for general use. The Step 2 integration is not fully tested, and the verdict system is not implemented.
+> **Status: Version 1 in development.** The source files are provided for browser testing. The app has not yet been tested against live repositories from a real mobile browser. Do not treat its verdicts as proof of causation.
 
-## What this project aims to do
+## What it does
 
-When a GitHub Actions check fails on a pull request, it can be difficult to tell whether the failure was introduced by the proposed changes or was already present in the target branch.
+1. Paste a GitHub pull request URL.
+2. Optionally provide a fine-grained GitHub token. Public repositories can be analysed without one, subject to GitHub API rate limits.
+3. The app retrieves the pull request commit, failed workflow runs, jobs, steps, and base-branch history.
+4. Each failed job and step receives one of four evidence-based verdicts.
 
-**Is it my fault?** aims to provide evidence that helps answer that question. It will compare failed checks on a pull request with relevant workflow history from the base branch and explain the result without presenting a guess as certainty.
+## Verdict priority
 
-The extension is intended to:
-- Show relevant GitHub Actions failures directly on GitHub pull request pages.
-- Identify the failed workflow jobs and steps.
-- Compare pull request failures with historical workflow runs on the base branch.
-- Explain the evidence behind a result and distinguish known facts from uncertainty.
+The app applies these rules in this order:
 
-## Current development status
+1. **Probably not yours** — the same job and step failed in the latest completed push run on the base branch.
+2. **Possibly flaky** — the same job and step failed and later passed on the same pull request commit.
+3. **Check your change** — a comparable job and step exists in the latest completed base-branch push run, but did not fail there.
+4. **Not enough data** — comparable evidence is unavailable or incomplete.
 
-| Area | Status |
-| --- | --- |
-| Step 1 — Architecture | Planned architecture defined |
-| Step 2 — Core GitHub integration | Implementation in progress; not fully tested |
-| Step 3 — Historical comparison and verdicts | Not implemented |
-| Chrome browser testing | Not completed |
+These labels are heuristics. A base-branch failure does not prove that a pull request has no additional defect. A passing rerun does not prove that the original failure was random.
 
-The repository is under active development. The current implementation must not be treated as a completed or reliable diagnostic tool.
+## Files
 
-## Planned verdict system
+- `index.html` — app interface.
+- `style.css` — responsive layout.
+- `app.js` — GitHub API integration, history collection, verdict logic, and rendering.
+- `tests.html` and `tests.js` — local browser-based verdict tests.
 
-The eventual verdict system is intended to use historical workflow evidence, including whether a comparable failure has occurred on the base branch. It should account for incomplete runs and avoid overstating what the available data proves.
+## Run on Android
 
-Possible outcomes and their wording will be defined as part of Step 3. No verdict should be produced until that evidence-based logic is implemented and tested.
+You do not need a PC or build tools.
 
-## Technology
+1. Enable GitHub Pages for this repository: **Settings → Pages → Deploy from a branch**.
+2. Select branch `main` and folder `/ (root)`, then save.
+3. Open the published Pages URL on your phone.
+4. Open `tests.html` on the same Pages site and confirm the verdict unit tests.
+5. Test against a public pull request with known Actions failures before relying on the results.
 
-- Chrome Extension Manifest V3
-- Plain HTML, CSS, and JavaScript
-- GitHub REST API
-- Chrome extension storage for the user's GitHub fine-grained personal access token
+GitHub Pages may take a few minutes to publish after a commit.
 
-The project is designed to run without a backend, build step, analytics, or tracking.
+## GitHub token
 
-## Security and permissions
+A token is optional for public repositories. For private repositories, use a fine-grained personal access token with read-only access to:
+- Actions
+- Pull requests
 
-The extension is designed to request only the permissions needed for its current functionality.
+The token is held in page memory only. This app does not write it to browser storage, cookies, or the URL. Reloading or closing the page clears the token. The token is sent only in the Authorization header to `https://api.github.com`.
 
-A fine-grained GitHub personal access token is required. Configure it with these repository permissions:
-- **Actions:** Read-only
-- **Pull requests:** Read-only
+Do not paste a token into a shared device or an untrusted browser. A token entered into a static website is still available to that page's JavaScript while the page is open.
 
-The token is stored using Chrome extension storage and authenticated API requests are handled by the extension's background service worker. The content script must not read the token.
+## Limitations
 
-The token is sent only to GitHub's API at `https://api.github.com`. Do not share your token or commit it to this repository.
+- The app uses GitHub REST API data visible to the supplied token or available publicly.
+- GitHub API rate limits can prevent a complete comparison. Add a token with the minimum read-only permissions if needed.
+- Matrix jobs are matched using their displayed job names and step names. Different matrix labels are treated as different jobs.
+- Rerun attempts are inspected where GitHub exposes them. A missing attempt or unavailable job detail can reduce confidence.
+- The base comparison uses the latest completed push workflow run returned for the base branch. It does not claim that every workflow on the branch has been checked.
+- A job failure without a failed step detail is shown with a job-level placeholder and will normally receive **Not enough data**.
+- Fork pull requests and private repositories may have restricted workflow visibility.
+- The app does not trigger workflows, change pull requests, write to repositories, or create GitHub checks.
 
-Access to private repositories may depend on the token's repository selection and organization policies. Fine-grained token access can also be restricted for repositories where you are an outside collaborator. This project does not provide a classic-token fallback.
+## Testing
+
+Open `tests.html` in a browser. The test runner checks the verdict priority, name matching, matrix-job distinction, pull request URL parsing, and selection of the latest completed push run.
+
+Passing these local tests verifies only the deterministic verdict rules. It does not verify live GitHub API access, pagination, token permissions, rerun retrieval, GitHub Pages deployment, or all repository configurations.
 
 ## Privacy
 
-The project is intended to:
-- Make GitHub API requests only when the extension needs pull request or Actions data.
-- Avoid analytics and tracking.
-- Avoid sending repository data to a project-operated backend.
-- Keep authentication credentials out of page content scripts.
+There is no backend, analytics, tracking, or persistent token storage. GitHub API requests are made directly from your browser. The repository is public, so do not include secrets in issues, commits, or pull request URLs.
 
-## Development roadmap
+## License
 
-1. Define the extension architecture and security boundaries.
-2. Implement core GitHub integration, pull request detection, workflow-run retrieval, failed-job retrieval, and token settings.
-3. Compare pull request failures with base-branch workflow history and implement evidence-based verdicts.
-4. Test the extension in Chrome across normal pull requests, fork pull requests, navigation, pagination, and API error scenarios.
-5. Document installation, configuration, limitations, and release steps.
-
-## Contributing
-
-Contributions, bug reports, and focused suggestions are welcome. Please make it clear which behavior has been tested and include reproducible steps when reporting a problem.
-
-Until the verdict system and browser tests are complete, please treat the project as experimental.
-
-Verdict functionality has not been implemented.
+MIT License. Copyright (c) 2026 B. Bernard Vivian.
