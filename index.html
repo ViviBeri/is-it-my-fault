@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Compare failed GitHub Actions checks with base-branch history.">
+  <title>Is it my fault?</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Is it my fault home">Is it my fault?</a>
+    <span class="version">Static web app · v1</span>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <p class="eyebrow">GITHUB ACTIONS FAILURE ANALYSER</p>
+      <h1>Did your pull request cause the failure?</h1>
+      <p class="intro-copy">Paste a GitHub pull request URL. The app checks failed jobs against the latest completed push run on the base branch and rerun history for the same commit.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="analyser-heading">
+      <h2 id="analyser-heading">Analyse a pull request</h2>
+      <form id="analysis-form">
+        <label for="pr-url">GitHub pull request URL</label>
+        <input id="pr-url" name="prUrl" type="url" inputmode="url" autocomplete="url"
+          placeholder="https://github.com/owner/repository/pull/123" required>
+        <label for="github-token">GitHub fine-grained token <span class="optional">(optional for public repositories)</span></label>
+        <input id="github-token" name="token" type="password" autocomplete="off"
+          placeholder="github_pat_..." spellcheck="false">
+        <p class="field-note">Use read-only Actions and Pull requests permissions. The token stays in this page's memory and is never saved or added to the URL. Reloading the page clears it.</p>
+        <div class="actions">
+          <button id="analyse-button" type="submit">Analyse checks</button>
+          <button id="clear-token" class="button-secondary" type="button">Clear token</button>
+        </div>
+      </form>
+      <div id="status" class="status" role="status" aria-live="polite">Ready. No data has been requested.</div>
+    </section>
+
+    <section id="results" aria-live="polite" aria-label="Analysis results"></section>
+
+    <section class="legend panel">
+      <h2>How verdicts work</h2>
+      <ol>
+        <li><strong>Probably not yours</strong> — the same job and step failed in the latest completed push run on the base branch.</li>
+        <li><strong>Possibly flaky</strong> — the same job and step failed and then passed on the same pull request commit.</li>
+        <li><strong>Check your change</strong> — comparable base-branch history exists, but the same job and step did not fail there.</li>
+        <li><strong>Not enough data</strong> — the comparison cannot be made reliably.</li>
+      </ol>
+      <p class="disclaimer">These are evidence-based hints, not proof of causation. The app does not modify repositories, workflows, pull requests, or checks.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a href="https://github.com/ViviBeri/is-it-my-fault">Source code</a>
+    <span> · </span>
+    <a href="tests.html">Run verdict tests</a>
+    <span> · MIT License</span>
+  </footer>
+</body>
+</html>
