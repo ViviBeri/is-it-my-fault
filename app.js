@@ -37,14 +37,25 @@
       };
     }
 
-    const commitMatches = sameCommitRecords.filter(record =>
-      stepIdentity(record.jobName, record.stepName) === key
-    );
-    const failedRecord = commitMatches.find(record => isFailure(record.conclusion));
-    const passedRecord = commitMatches.find(record =>
-      record.conclusion === "success" &&
-      (!failedRecord || record.attempt >= failedRecord.attempt)
-    );
+    const commitMatches = sameCommitRecords
+      .filter(record => stepIdentity(record.jobName, record.stepName) === key)
+      .sort((a, b) => {
+        const dateDifference =
+          new Date(a.runCreatedAt || 0).getTime() -
+          new Date(b.runCreatedAt || 0).getTime();
+        return dateDifference || a.attempt - b.attempt;
+      });
+    let failedRecord = null;
+    let passedRecord = null;
+    for (let index = 0; index < commitMatches.length; index += 1) {
+      if (isFailure(commitMatches[index].conclusion)) {
+        failedRecord = commitMatches[index];
+        passedRecord = commitMatches.slice(index + 1).find(record =>
+          record.conclusion === "success"
+        );
+        if (passedRecord) break;
+      }
+    }
 
     if (failedRecord && passedRecord) {
       return {
@@ -213,6 +224,7 @@
           runUrl: run.html_url || null,
           runId: run.id,
           attempt,
+          runCreatedAt: run.created_at || null,
           commit: run.head_sha || null,
           workflowName: run.name || null
         });
