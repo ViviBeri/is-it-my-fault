@@ -48,7 +48,7 @@ The shared contract should be expressed as platform-neutral documentation and re
 | Item | Status | Evidence |
 |---|---|---|
 | Preserve GitHub Pages V1 | Complete | Existing static client remains the reference implementation |
-| Latest GitHub Pages deployment | Complete | [Deployment run #49729007845](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49729007845) completed successfully |
+| Latest GitHub Pages deployment | Complete | [Deployment run #49738516059](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49738516059) completed successfully |
 | Document shared product contract | Complete | `docs/PRODUCT_CONTRACT.md` |
 | Add shared verdict fixtures | Complete | `fixtures/verdict-cases.json` contains nine cross-client cases |
 | Run shared fixtures in browser test page | 26/26 passed in desktop Chromium CI | [Latest completed Chromium run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49738518346) |
@@ -142,7 +142,7 @@ The browser test runner has been executed in GitHub Actions using headless Chrom
 
 ## Immediate next actions
 
-1. Expanded 26-check Chromium regression run and GitHub Pages deployment are complete: [browser CI](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49738518346) · [Pages deployment](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49729007845).
+1. Expanded 26-check Chromium regression run and GitHub Pages deployment are complete: [browser CI](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49738518346) · [Pages deployment](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49738516059).
 2. Verify the Pages app and test runner on a real Android browser.
 3. Validate a live base-branch-failure scenario; retain the three evidence-backed PR cases as regression fixtures.
 4. Add further shared fixtures for any defects found in live scenarios.
