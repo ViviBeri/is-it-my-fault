@@ -588,6 +588,7 @@
     parsePullRequestUrl,
     classifyFailure,
     latestCompletedPushRun,
+    createApiClient,
     renderResults
   });
 
