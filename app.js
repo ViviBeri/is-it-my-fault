@@ -589,6 +589,7 @@
     classifyFailure,
     latestCompletedPushRun,
     createApiClient,
+    analysePullRequest,
     renderResults
   });
 
