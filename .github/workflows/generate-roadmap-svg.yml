@@ -1,4 +1,4 @@
-name: Generate roadmap SVG
+name: Generate roadmap diagrams
 
 on:
   push:
@@ -16,12 +16,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: generate-roadmap-svg-main
+  group: generate-roadmap-diagrams-main
   cancel-in-progress: true
 
 jobs:
   generate:
-    name: Render and publish roadmap diagram
+    name: Render and publish roadmap diagrams
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -41,23 +41,28 @@ jobs:
         run: npm install --no-save --no-package-lock @mermaid-js/mermaid-cli@11.12.0
 
       - name: Generate SVG
-        run: npx --no-install mmdc --input docs/project-roadmap.mmd --output docs/project-roadmap.svg --backgroundColor transparent --theme neutral --width 1600 --puppeteerConfigFile docs/mermaid-puppeteer-config.json
+        run: npx --no-install mmdc --input docs/project-roadmap.mmd --output docs/project-roadmap.svg --backgroundColor transparent --theme neutral --width 1400 --puppeteerConfigFile docs/mermaid-puppeteer-config.json
 
-      - name: Verify generated SVG
+      - name: Generate PNG preview
+        run: npx --no-install mmdc --input docs/project-roadmap.mmd --output docs/project-roadmap.png --backgroundColor white --theme neutral --width 1400 --scale 2 --puppeteerConfigFile docs/mermaid-puppeteer-config.json
+
+      - name: Verify generated diagrams
         run: |
           test -s docs/project-roadmap.svg
+          test -s docs/project-roadmap.png
           grep -q "<svg" docs/project-roadmap.svg
+          file docs/project-roadmap.png | grep -q "PNG image"
 
-      - name: Commit generated SVG
+      - name: Commit generated diagrams
         run: |
-          git add -f docs/project-roadmap.svg
+          git add -f docs/project-roadmap.svg docs/project-roadmap.png
 
-          if git diff --cached --quiet -- docs/project-roadmap.svg; then
-            echo "Generated SVG is unchanged."
+          if git diff --cached --quiet -- docs/project-roadmap.svg docs/project-roadmap.png; then
+            echo "Generated diagrams are unchanged."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Generate roadmap SVG"
+          git commit -m "Generate roadmap diagrams"
           git push origin HEAD:main
