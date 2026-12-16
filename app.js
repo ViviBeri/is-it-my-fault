@@ -633,6 +633,12 @@
     renderResults
   });
 
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(error => {
+      console.warn("Offline app-shell support could not be enabled.", error);
+    });
+  }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initialisePage, { once: true });
   } else {

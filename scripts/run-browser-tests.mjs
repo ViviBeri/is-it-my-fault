@@ -10,7 +10,8 @@ const mimeTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
-  ".svg": "image/svg+xml"
+  ".svg": "image/svg+xml",
+  ".webmanifest": "application/manifest+json; charset=utf-8"
 };
 
 const server = createServer(async (request, response) => {
@@ -76,6 +77,36 @@ try {
   assert.equal(fixtureResponse.status(), 200, "Shared fixture file must be served");
   const fixtureSet = await fixtureResponse.json();
   assert.equal(fixtureSet.cases.length, 9, "Expected nine shared verdict fixtures");
+
+  const manifestResponse = await page.request.get(baseUrl + "/manifest.webmanifest");
+  assert.equal(manifestResponse.status(), 200, "PWA manifest must be served");
+  const manifest = await manifestResponse.json();
+  assert.equal(manifest.display, "standalone", "PWA must request standalone display mode");
+  assert.equal(manifest.start_url, "./", "PWA start URL must remain within the GitHub Pages project path");
+  assert.ok(manifest.icons.some(icon => icon.sizes === "192x192"));
+  assert.ok(manifest.icons.some(icon => icon.sizes === "512x512"));
+
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+    await navigator.serviceWorker.ready;
+  });
+  const workerPolicy = await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration("./");
+    const response = await fetch("./sw.js", { cache: "no-store" });
+    return {
+      registered: Boolean(registration?.active || registration?.installing || registration?.waiting),
+      scope: registration?.scope,
+      source: await response.text()
+    };
+  });
+  assert.equal(workerPolicy.registered, true, "Static-shell service worker must register on localhost");
+  assert.ok(workerPolicy.scope.endsWith("/"), "Service worker scope must be directory-scoped");
+  assert.ok(workerPolicy.source.includes('url.origin !== self.location.origin'),
+    "Service worker must ignore cross-origin requests, including GitHub API requests");
+  assert.ok(workerPolicy.source.includes('request.method !== "GET"'),
+    "Service worker must not intercept non-GET requests");
+  assert.ok(workerPolicy.source.includes('"./offline.html"'),
+    "Service worker must provide an offline navigation fallback");
 
   const appPage = await browser.newPage();
   appPage.on("pageerror", error => pageErrors.push(error.message));
