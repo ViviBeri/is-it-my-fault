@@ -312,7 +312,9 @@
     }
 
     const sameCommitRecords = [];
-    for (const run of prRuns.filter(item => item.head_sha === headSha)) {
+    for (const run of prRuns.filter(item =>
+      item.head_sha === headSha && item.status === "completed"
+    )) {
       sameCommitRecords.push(...await fetchRunHistory(api, pr, run, true));
     }
 
