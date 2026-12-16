@@ -67,15 +67,15 @@ try {
   });
 
   const summary = (await page.locator("#test-summary").innerText()).trim();
-  assert.equal(summary, "24 / 24 tests passed.", "Browser verdict test suite must pass");
+  assert.equal(summary, "25 / 25 tests passed.", "Browser verdict test suite must pass");
   const testRows = await page.locator("#test-results li").allInnerTexts();
-  assert.equal(testRows.length, 24, "Expected 16 unit tests and 8 shared fixtures");
+  assert.equal(testRows.length, 25, "Expected 16 unit tests and 9 shared fixtures");
   assert.ok(testRows.every(row => row.startsWith("PASS —")), "Every test row must pass");
 
   const fixtureResponse = await page.request.get(baseUrl + "/fixtures/verdict-cases.json");
   assert.equal(fixtureResponse.status(), 200, "Shared fixture file must be served");
   const fixtureSet = await fixtureResponse.json();
-  assert.equal(fixtureSet.cases.length, 8, "Expected eight shared verdict fixtures");
+  assert.equal(fixtureSet.cases.length, 9, "Expected nine shared verdict fixtures");
 
   const appPage = await browser.newPage();
   appPage.on("pageerror", error => pageErrors.push(error.message));
@@ -118,7 +118,7 @@ try {
   assert.deepEqual(pageErrors, [], "No uncaught browser JavaScript errors are allowed");
 
   process.stdout.write("PASS: " + summary + "\n");
-  process.stdout.write("PASS: 8 shared JSON fixtures loaded\n");
+  process.stdout.write("PASS: 9 shared JSON fixtures loaded\n");
   process.stdout.write("PASS: application loads and rejects a non-GitHub host\n");
   process.stdout.write("PASS: token input remains password-only with autocomplete disabled\n");
   process.stdout.write("PASS: no uncaught browser JavaScript errors\n");
