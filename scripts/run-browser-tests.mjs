@@ -67,9 +67,9 @@ try {
   });
 
   const summary = (await page.locator("#test-summary").innerText()).trim();
-  assert.equal(summary, "18 / 18 tests passed.", "Browser verdict test suite must pass");
+  assert.equal(summary, "19 / 19 tests passed.", "Browser verdict test suite must pass");
   const testRows = await page.locator("#test-results li").allInnerTexts();
-  assert.equal(testRows.length, 18, "Expected 12 unit tests and 6 shared fixtures");
+  assert.equal(testRows.length, 19, "Expected 13 unit tests and 6 shared fixtures");
   assert.ok(testRows.every(row => row.startsWith("PASS —")), "Every test row must pass");
 
   const fixtureResponse = await page.request.get(baseUrl + "/fixtures/verdict-cases.json");
