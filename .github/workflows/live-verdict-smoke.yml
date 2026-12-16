@@ -1,0 +1,33 @@
+name: Live verdict smoke test
+
+on:
+  push:
+    branches: [qa/**]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-verdict:
+    name: Published app live verdict
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify published app against live GitHub data
+        run: node scripts/live-verdict-smoke.mjs
