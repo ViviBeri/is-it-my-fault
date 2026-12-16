@@ -1,0 +1,161 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #0b1220;
+  color: #e8edf5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --surface: #121d2e;
+  --surface-raised: #18263a;
+  --border: #2b3b52;
+  --muted: #a7b5c8;
+  --accent: #83b7ff;
+  --danger: #ff8e91;
+  --success: #7bd6a6;
+  --warning: #ffd17d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: radial-gradient(ellipse at top, #14243a 0, #0b1220 48rem);
+  line-height: 1.55;
+}
+
+a { color: var(--accent); overflow-wrap: anywhere; }
+a:hover { color: #c4ddff; }
+
+.site-header {
+  min-height: 60px;
+  padding: 14px max(20px, calc((100% - 900px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(11, 18, 32, .86);
+}
+
+.brand {
+  color: #f5f8fc;
+  font-weight: 750;
+  text-decoration: none;
+  letter-spacing: -.02em;
+}
+
+.version, .optional, .field-note, .disclaimer, .site-footer {
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.container {
+  width: min(100% - 32px, 820px);
+  margin: 0 auto;
+}
+
+.intro { padding: 42px 0 22px; }
+.eyebrow {
+  color: var(--accent);
+  font-size: .75rem;
+  font-weight: 750;
+  letter-spacing: .13em;
+}
+h1 {
+  max-width: 680px;
+  margin: 8px 0 12px;
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+.intro-copy { max-width: 680px; color: var(--muted); }
+
+.panel, .result-card {
+  margin: 18px 0;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .16);
+}
+
+h2 { margin: 0 0 16px; font-size: 1.2rem; }
+label { display: block; margin: 16px 0 7px; font-weight: 650; }
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 13px;
+  border: 1px solid #40536d;
+  border-radius: 9px;
+  outline: none;
+  background: #0b1423;
+  color: #f5f8fc;
+  font: inherit;
+}
+input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(131, 183, 255, .16); }
+.field-note { margin: 8px 0 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: #2d73c8;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.12); }
+button:disabled { cursor: wait; opacity: .65; }
+.button-secondary { border-color: var(--border); background: var(--surface-raised); color: #e8edf5; }
+
+.status {
+  margin-top: 16px;
+  padding: 11px 13px;
+  border-radius: 9px;
+  background: #0b1423;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.status.error { color: var(--danger); }
+.status.success { color: var(--success); }
+
+.result-heading { margin: 28px 0 12px; }
+.result-card h3 { margin: 0 0 8px; font-size: 1.08rem; }
+.result-card h4 { margin: 18px 0 7px; font-size: .96rem; }
+.result-meta { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.verdict {
+  display: inline-block;
+  margin: 5px 0 12px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 750;
+}
+.verdict.not-yours { color: var(--success); border-color: #326d53; }
+.verdict.flaky { color: var(--warning); border-color: #765c2b; }
+.verdict.check-change { color: #ffb2a2; border-color: #805144; }
+.verdict.not-enough { color: var(--muted); }
+.evidence-list { padding-left: 20px; }
+.evidence-list li { margin: 6px 0; overflow-wrap: anywhere; }
+.step-list { margin: 8px 0; padding-left: 22px; }
+.step-list li { margin: 5px 0; }
+.empty-state { color: var(--muted); }
+.legend ol { padding-left: 22px; }
+.legend li { margin: 9px 0; }
+.disclaimer { margin-bottom: 0; }
+.site-footer {
+  padding: 28px 16px 36px;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .site-header { padding: 13px 16px; }
+  .version { font-size: .76rem; text-align: right; }
+  .intro { padding-top: 30px; }
+  .panel, .result-card { padding: 16px; border-radius: 13px; }
+  .actions button { flex: 1 1 auto; }
+}
