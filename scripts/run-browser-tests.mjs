@@ -108,6 +108,20 @@ try {
   assert.ok(workerPolicy.source.includes('"./offline.html"'),
     "Service worker must provide an offline navigation fallback");
 
+  const offlinePage = await browser.newPage();
+  await offlinePage.goto(baseUrl + "/", { waitUntil: "networkidle" });
+  await offlinePage.evaluate(() => navigator.serviceWorker.ready);
+  await offlinePage.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await offlinePage.context().setOffline(true);
+  await offlinePage.reload({ waitUntil: "domcontentloaded" });
+  assert.equal(await offlinePage.locator("h1").innerText(), "You are offline",
+    "Offline navigation must return the cached offline fallback");
+  await offlinePage.context().setOffline(false);
+  await offlinePage.reload({ waitUntil: "networkidle" });
+  assert.equal(await offlinePage.title(), "Is it my fault?",
+    "The app must recover after connectivity returns");
+  await offlinePage.close();
+
   const appPage = await browser.newPage();
   appPage.on("pageerror", error => pageErrors.push(error.message));
   await appPage.goto(baseUrl + "/", { waitUntil: "networkidle" });
