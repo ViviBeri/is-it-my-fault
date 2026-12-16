@@ -18,6 +18,10 @@ The current web app will not be replaced by the mobile clients. SwiftUI and Qt/Q
 
 See [ROADMAP.md](ROADMAP.md) for phases, acceptance gates, and the detailed top-down milestone flowchart, and [docs/PRODUCT_CONTRACT.md](docs/PRODUCT_CONTRACT.md) for the platform-neutral behaviour every client must follow.
 
+## Detailed milestone flowchart
+
+The top-down Mermaid milestone flowchart, including phase dependencies, acceptance gates, remediation loops, and release decisions, is maintained in [ROADMAP.md — Detailed milestone flowchart](ROADMAP.md#detailed-milestone-flowchart). It is the delivery source of truth; keep the diagram and milestone exit checklist aligned when the roadmap changes.
+
 ## What it does
 
 1. Paste a GitHub pull request URL.
