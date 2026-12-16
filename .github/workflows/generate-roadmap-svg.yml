@@ -1,0 +1,62 @@
+name: Generate roadmap SVG
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "docs/project-roadmap.mmd"
+      - ".github/workflows/generate-roadmap-svg.yml"
+      - "docs/mermaid-puppeteer-config.json"
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-roadmap-svg-main
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    name: Render and publish roadmap diagram
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install Mermaid CLI
+        run: npm install --no-save --no-package-lock @mermaid-js/mermaid-cli@11.12.0
+
+      - name: Generate SVG
+        run: npx --no-install mmdc --input docs/project-roadmap.mmd --output docs/project-roadmap.svg --backgroundColor transparent --theme neutral --width 1600 --puppeteerConfigFile docs/mermaid-puppeteer-config.json
+
+      - name: Verify generated SVG
+        run: |
+          test -s docs/project-roadmap.svg
+          grep -q "<svg" docs/project-roadmap.svg
+
+      - name: Commit generated SVG
+        run: |
+          if git diff --quiet -- docs/project-roadmap.svg; then
+            echo "Generated SVG is unchanged."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/project-roadmap.svg
+          git commit -m "Generate roadmap SVG"
+          git push origin HEAD:main
