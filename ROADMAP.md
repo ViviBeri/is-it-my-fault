@@ -48,15 +48,15 @@ The shared contract should be expressed as platform-neutral documentation and re
 | Item | Status | Evidence |
 |---|---|---|
 | Preserve GitHub Pages V1 | Complete | Existing static client remains the reference implementation |
-| Latest GitHub Pages deployment | Complete | [Deployment run #49738516059](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49738516059) completed successfully |
+| Latest GitHub Pages deployment | Complete | [Deployment run #54](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743736993) completed successfully for commit `ab23cf6` |
 | Document shared product contract | Complete | `docs/PRODUCT_CONTRACT.md` |
 | Add shared verdict fixtures | Complete | `fixtures/verdict-cases.json` contains nine cross-client cases |
-| Run shared fixtures in browser test page | 26/26 passed in desktop Chromium CI | [Latest completed Chromium run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49738518346) |
+| Run shared fixtures in browser test page | 26/26 passed in desktop Chromium CI | [Browser tests #44](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743738969) |
 | Validate on a real Android browser | Pending | Desktop Chromium CI passed; real Android device/browser check is still required |
 | Validate representative live GitHub PR scenarios | Partially validated | TypeScript PR #65367 confirms a failed PR step with a passing base step; TypeScript PR #65293 confirms a failed step followed by a pass on the same commit; VS Code PR #353746 confirms missing base history remains inconclusive. A live base-failure case remains open. |
 | PWA, Flutter, Jetpack Compose | Planned | Blocked on V1 validation gates |
 
-The browser test runner has been executed in GitHub Actions using headless Chromium. The latest run passed 26/26 checks, including pagination safety, a full mocked GitHub analysis flow, accessibility attributes, keyboard focus visibility, a 320px viewport check, and nine shared fixtures: [CI run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49738518346).
+The browser test runner has been executed in GitHub Actions using headless Chromium. Browser tests #44 passed 26/26 checks on commit `ab23cf6`, including the Node.js 24-compatible action upgrade, nine shared fixtures, password-only token input, non-GitHub host rejection, and no uncaught browser JavaScript errors: [CI run #44](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743738969). GitHub Pages deployment #54 also succeeded for the same commit: [deployment #54](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743736993). Historical run #39 failed because its assertion expected 25 checks but the suite contained 26; #44 confirms the corrected count passes.
 
 ## Delivery phases and acceptance gates
 
@@ -142,8 +142,8 @@ The browser test runner has been executed in GitHub Actions using headless Chrom
 
 ## Immediate next actions
 
-1. Expanded 26-check Chromium regression run and GitHub Pages deployment are complete: [browser CI](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49738518346) · [Pages deployment](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49738516059).
-2. Verify the Pages app and test runner on a real Android browser.
+1. Desktop Chromium regression run #44 passed all 26 checks and Pages deployment #54 succeeded on commit `ab23cf6`: [browser CI #44](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743738969) · [Pages deployment #54](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49743736993).
+2. Verify the live Pages app and test runner on a real Android browser; this remains a device-level acceptance gate.
 3. Validate a live base-branch-failure scenario; retain the three evidence-backed PR cases as regression fixtures.
-4. Add further shared fixtures for any defects found in live scenarios.
-5. Start PWA work only after the V1 validation gate is met.
+4. Add regression fixtures for any defects found during live validation.
+5. Begin PWA work after the V1 validation gate is met; do not represent desktop CI as Android validation.
