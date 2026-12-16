@@ -50,12 +50,12 @@ The shared contract should be expressed as platform-neutral documentation and re
 | Preserve GitHub Pages V1 | Complete | Existing static client remains the reference implementation |
 | Document shared product contract | Complete | `docs/PRODUCT_CONTRACT.md` |
 | Add shared verdict fixtures | Complete | `fixtures/verdict-cases.json` contains six cross-client cases |
-| Run shared fixtures in browser test page | Complete in desktop Chromium CI | Shared fixture cases passed in Chromium; V1.1 expands the suite to 18 checks |
+| Run shared fixtures in browser test page | Complete in desktop Chromium CI | [18/18 checks passed in Chromium](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49724317125) |
 | Validate on a real Android browser | Pending | Desktop Chromium CI passed; real Android device/browser check is still required |
 | Validate representative live GitHub PR scenarios | Pending | Requires live API scenario checks with known failed, rerun, base-pass, and insufficient-evidence cases |
 | PWA, Flutter, Jetpack Compose | Planned | Blocked on V1 validation gates |
 
-The browser test runner has been executed in GitHub Actions using headless Chromium. The observed run passed 16/16 checks; the V1.1 regression additions raise the expected suite to 18 checks and are being validated by CI.
+The browser test runner has been executed in GitHub Actions using headless Chromium. The latest observed run passed 18/18 checks, including timeout classification and newest eligible base-run selection: [CI run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49724317125).
 
 ## Delivery phases and acceptance gates
 
