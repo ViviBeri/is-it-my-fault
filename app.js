@@ -333,9 +333,20 @@
     }
 
     const failedJobs = [];
+    const runsWithoutJobDetails = [];
     for (const run of relevantRuns) {
       const attempt = Math.max(1, Number(run.run_attempt) || 1);
       const jobs = await fetchJobsForAttempt(api, pr, run, attempt);
+      if (!jobs.length) {
+        runsWithoutJobDetails.push({
+          runId: run.id,
+          runUrl: run.html_url || null,
+          workflowName: run.name || "Workflow",
+          conclusion: run.conclusion,
+          runAttempt: attempt
+        });
+        continue;
+      }
       const { baseRecords, sameCommitRecords } = await historyFor(run);
       for (const job of jobs) {
         if (!isFailure(job.conclusion)) continue;
@@ -380,7 +391,9 @@
       headSha,
       baseBranch,
       prRunCount: prRuns.length,
+      failedRunCount: relevantRuns.length,
       failedJobCount: failedJobs.length,
+      runsWithoutJobDetails,
       failedJobs
     };
   }
@@ -418,10 +431,40 @@
     const prLink = safeExternalLink(result.pullUrl, "Open pull request");
     if (prLink) container.append(prLink);
 
+    const unavailableRuns = Array.isArray(result.runsWithoutJobDetails)
+      ? result.runsWithoutJobDetails
+      : [];
+    if (unavailableRuns.length) {
+      const note = document.createElement("p");
+      note.className = "panel empty-state";
+      note.setAttribute("role", "note");
+      note.textContent = unavailableRuns.length +
+        " failed workflow run(s) did not return job details. Their steps could not be classified.";
+      container.append(note);
+
+      const unavailableLinks = document.createElement("ul");
+      unavailableLinks.className = "evidence-list";
+      for (const run of unavailableRuns) {
+        const link = safeExternalLink(run.runUrl, "Open " + run.workflowName + " failed run");
+        if (!link) continue;
+        const item = document.createElement("li");
+        item.append(link);
+        unavailableLinks.append(item);
+      }
+      if (unavailableLinks.childElementCount) container.append(unavailableLinks);
+    }
+
     if (!result.failedJobs.length) {
       const empty = document.createElement("p");
       empty.className = "panel empty-state";
-      empty.textContent = "No completed failed workflow jobs were found for this pull request commit. This is not a verdict that the changes are safe.";
+      if (Number(result.failedRunCount) > 0) {
+        empty.textContent = "GitHub reported " + result.failedRunCount +
+          " failed workflow run(s), but no failed job steps were available. " +
+          "No verdict can be assigned from this data.";
+      } else {
+        empty.textContent = "No completed failed workflow jobs were found for this pull request commit. " +
+          "This is not a verdict that the changes are safe.";
+      }
       container.append(empty);
       return;
     }
@@ -544,7 +587,8 @@
     VERDICTS,
     parsePullRequestUrl,
     classifyFailure,
-    latestCompletedPushRun
+    latestCompletedPushRun,
+    renderResults
   });
 
   if (document.readyState === "loading") {
