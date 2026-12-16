@@ -16,7 +16,7 @@ The project follows an approved **web-first** architecture:
 
 The current web app will not be replaced by the mobile clients. SwiftUI and Qt/QML are not in the committed implementation scope.
 
-See [ROADMAP.md](ROADMAP.md) for phases and acceptance gates, and [docs/PRODUCT_CONTRACT.md](docs/PRODUCT_CONTRACT.md) for the platform-neutral behaviour every client must follow.
+See [ROADMAP.md](ROADMAP.md) for phases, acceptance gates, and the detailed top-down milestone flowchart, and [docs/PRODUCT_CONTRACT.md](docs/PRODUCT_CONTRACT.md) for the platform-neutral behaviour every client must follow.
 
 ## What it does
 
