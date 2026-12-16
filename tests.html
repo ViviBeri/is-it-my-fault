@@ -227,6 +227,86 @@
             }
             assertEqual(rejected, true, "Repeated pagination must fail safely");
           }],
+          ["End-to-end analysis classifies a matching base-branch failure", async () => {
+            const originalFetch = window.fetch;
+            const prRun = {
+              id: 101,
+              workflow_id: 7,
+              name: "CI",
+              event: "pull_request",
+              status: "completed",
+              conclusion: "failure",
+              run_attempt: 1,
+              head_sha: "abc123",
+              html_url: "https://github.com/owner/repo/actions/runs/101"
+            };
+            const baseRun = {
+              id: 200,
+              workflow_id: 7,
+              name: "CI",
+              event: "push",
+              status: "completed",
+              conclusion: "failure",
+              run_attempt: 1,
+              head_sha: "base123",
+              updated_at: "2026-12-01T12:00:00Z",
+              html_url: "https://github.com/owner/repo/actions/runs/200"
+            };
+            const prJobs = [{
+              name: "Build",
+              conclusion: "failure",
+              html_url: "https://github.com/owner/repo/actions/runs/101/job/1",
+              steps: [{ name: "Run tests", conclusion: "failure" }]
+            }];
+            const baseJobs = [{
+              name: "Build",
+              conclusion: "failure",
+              html_url: "https://github.com/owner/repo/actions/runs/200/job/2",
+              steps: [{ name: "Run tests", conclusion: "failure" }]
+            }];
+            window.fetch = async input => {
+              const url = new URL(String(input));
+              let payload;
+              if (url.pathname.endsWith("/pulls/1")) {
+                payload = {
+                  title: "Regression test PR",
+                  html_url: "https://github.com/owner/repo/pull/1",
+                  state: "open",
+                  head: { sha: "abc123" },
+                  base: { ref: "main" }
+                };
+              } else if (url.pathname.endsWith("/actions/workflows/7/runs")) {
+                payload = { workflow_runs: [baseRun] };
+              } else if (url.pathname.endsWith("/actions/runs")) {
+                payload = { workflow_runs: [prRun] };
+              } else if (url.pathname.endsWith("/actions/runs/101/attempts/1/jobs")) {
+                payload = { jobs: prJobs };
+              } else if (url.pathname.endsWith("/actions/runs/200/attempts/1/jobs")) {
+                payload = { jobs: baseJobs };
+              } else {
+                throw new Error("Unexpected API request: " + url.pathname);
+              }
+              return new Response(JSON.stringify(payload), {
+                status: 200,
+                headers: { "Content-Type": "application/json" }
+              });
+            };
+            try {
+              const result = await api.analysePullRequest({
+                owner: "owner",
+                repo: "repo",
+                number: 1
+              }, "");
+              assertEqual(result.failedJobs.length, 1, "One failed PR step must be analysed");
+              assertEqual(
+                result.failedJobs[0].verdict,
+                V.NOT_YOURS,
+                "Matching base-branch failure must take first priority"
+              );
+            } finally {
+              window.fetch = originalFetch;
+            }
+          }],
         ];
 
         try {
