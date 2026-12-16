@@ -116,7 +116,7 @@
               }
             ]);
             assertEqual(selected.id, 3, "Only eligible completed push runs should be selected");
-          }]
+          }],
           ["Latest eligible base run is selected by update time", () => {
             const selected = api.latestCompletedPushRun([
               {
