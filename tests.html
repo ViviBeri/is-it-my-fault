@@ -49,6 +49,12 @@
         const tests = [
           ["Priority 1: same step failed on base branch", () =>
             assertEqual(api.classifyFailure(failure, baseFailed, failedThenPassed).verdict, V.NOT_YOURS, "Base failure takes priority")],
+          ["Timed-out base step counts as a prior failure", () =>
+            assertEqual(api.classifyFailure(failure, [{
+              jobName: failure.jobName,
+              stepName: failure.stepName,
+              conclusion: "timed_out"
+            }], []).verdict, V.NOT_YOURS, "A timed-out base step is failure evidence")],
           ["Priority 2: same commit failed then passed", () =>
             assertEqual(api.classifyFailure(failure, [], failedThenPassed).verdict, V.FLAKY, "Rerun pass indicates possible flakiness")],
           ["Priority 3: comparable base step passed", () =>
@@ -110,6 +116,23 @@
               }
             ]);
             assertEqual(selected.id, 3, "Only eligible completed push runs should be selected");
+          }]
+          ["Latest eligible base run is selected by update time", () => {
+            const selected = api.latestCompletedPushRun([
+              {
+                id: 10, event: "push", status: "completed",
+                conclusion: "success", updated_at: "2026-01-02T00:00:00Z"
+              },
+              {
+                id: 11, event: "push", status: "completed",
+                conclusion: "timed_out", updated_at: "2026-01-05T00:00:00Z"
+              },
+              {
+                id: 12, event: "push", status: "in_progress",
+                conclusion: null, updated_at: "2026-01-06T00:00:00Z"
+              }
+            ]);
+            assertEqual(selected.id, 11, "Newest completed eligible push run should win");
           }]
         ];
 
