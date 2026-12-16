@@ -84,6 +84,34 @@
     };
   }
 
+  function deduplicateFailures(failures) {
+    const grouped = new Map();
+
+    for (const failure of failures) {
+      const key = String(failure.workflowId || "unknown") + "::" +
+        stepIdentity(failure.jobName, failure.stepName);
+      const run = {
+        runId: failure.runId,
+        runUrl: failure.runUrl,
+        jobUrl: failure.jobUrl,
+        runAttempt: failure.runAttempt
+      };
+      const existing = grouped.get(key);
+      if (!existing) {
+        grouped.set(key, { ...failure, observedRuns: [run] });
+        continue;
+      }
+
+      if (!existing.observedRuns.some(item =>
+        item.runId === run.runId && item.runAttempt === run.runAttempt
+      )) {
+        existing.observedRuns.push(run);
+      }
+    }
+
+    return Array.from(grouped.values());
+  }
+
   function parsePullRequestUrl(value) {
     let url;
     try {
@@ -375,6 +403,7 @@
             runUrl: run.html_url || null,
             runAttempt: attempt,
             runId: run.id,
+            workflowId: run.workflow_id,
             verdict: assessment.verdict,
             reason: assessment.reason,
             evidence: assessment.evidence
@@ -382,6 +411,8 @@
         }
       }
     }
+
+    const uniqueFailedJobs = deduplicateFailures(failedJobs);
 
     return {
       repository: pr.owner + "/" + pr.repo,
@@ -392,9 +423,9 @@
       baseBranch,
       prRunCount: prRuns.length,
       failedRunCount: relevantRuns.length,
-      failedJobCount: failedJobs.length,
+      failedJobCount: uniqueFailedJobs.length,
       runsWithoutJobDetails,
-      failedJobs
+      failedJobs: uniqueFailedJobs
     };
   }
 
@@ -492,19 +523,27 @@
 
       const reason = document.createElement("p");
       reason.className = "result-meta";
-      reason.textContent = item.reason + " (run attempt " + item.runAttempt + ")";
+      const observedRuns = Array.isArray(item.observedRuns) && item.observedRuns.length
+        ? item.observedRuns
+        : [{ runId: item.runId, runUrl: item.runUrl, jobUrl: item.jobUrl, runAttempt: item.runAttempt }];
+      reason.textContent = item.reason + " (observed in " + observedRuns.length +
+        " failed run(s); latest attempt " + item.runAttempt + ")";
       card.append(reason);
 
       const links = document.createElement("ul");
       links.className = "evidence-list";
       const jobLink = safeExternalLink(item.jobUrl, "Open failed job");
-      const runLink = safeExternalLink(item.runUrl, "Open pull request workflow run");
       if (jobLink) {
         const li = document.createElement("li");
         li.append(jobLink);
         links.append(li);
       }
-      if (runLink) {
+      for (const observedRun of observedRuns) {
+        const runLink = safeExternalLink(
+          observedRun.runUrl,
+          "Open pull request workflow run #" + observedRun.runId
+        );
+        if (!runLink) continue;
         const li = document.createElement("li");
         li.append(runLink);
         links.append(li);
@@ -587,6 +626,7 @@
     VERDICTS,
     parsePullRequestUrl,
     classifyFailure,
+    deduplicateFailures,
     latestCompletedPushRun,
     createApiClient,
     analysePullRequest,
