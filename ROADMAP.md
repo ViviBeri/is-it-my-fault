@@ -43,6 +43,20 @@ All clients must implement the same documented behaviour:
 
 The shared contract should be expressed as platform-neutral documentation and representative JSON fixtures. Each client may use idiomatic platform code; identical source code across platforms is not required.
 
+## Current implementation status
+
+| Item | Status | Evidence |
+|---|---|---|
+| Preserve GitHub Pages V1 | Complete | Existing static client remains the reference implementation |
+| Document shared product contract | Complete | `docs/PRODUCT_CONTRACT.md` |
+| Add shared verdict fixtures | Complete | `fixtures/verdict-cases.json` contains six cross-client cases |
+| Run shared fixtures in browser test page | Implemented; browser execution pending | `tests.html` loads the fixture file and includes its cases in the test summary |
+| Validate on a real Android browser | Pending | Requires a real device/browser check |
+| Validate representative live GitHub PR scenarios | Pending | Requires live API scenario checks |
+| PWA, Flutter, Jetpack Compose | Planned | Blocked on V1 validation gates |
+
+Implementation in the repository is not equivalent to a passing runtime test. The shared-fixture test harness has been committed, but its live browser execution has not yet been independently observed.
+
 ## Delivery phases and acceptance gates
 
 ### V1 — Preserve and validate the published web app
