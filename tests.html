@@ -17,7 +17,7 @@
         }
       }
 
-      function runTests() {
+      async function runTests() {
         const api = window.IITMF;
         const V = api.VERDICTS;
         const failure = { jobName: "Build (ubuntu-latest)", stepName: "Run tests" };
@@ -113,6 +113,31 @@
           }]
         ];
 
+        try {
+          const response = await fetch("./fixtures/verdict-cases.json", { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error("Fixture request failed with HTTP " + response.status);
+          }
+          const fixtureSet = await response.json();
+          if (!Array.isArray(fixtureSet.cases)) {
+            throw new Error("Fixture file does not contain a cases array.");
+          }
+          for (const fixture of fixtureSet.cases) {
+            tests.push(["Shared fixture: " + fixture.id, () => {
+              const result = api.classifyFailure(
+                fixture.failure,
+                fixture.baseRecords,
+                fixture.sameCommitRecords
+              );
+              assertEqual(result.verdict, fixture.expectedVerdict, fixture.description);
+            }]);
+          }
+        } catch (error) {
+          tests.push(["Load shared verdict fixtures", () => {
+            throw error;
+          }]);
+        }
+
         const list = document.getElementById("test-results");
         const summary = document.getElementById("test-summary");
         list.replaceChildren();
@@ -121,7 +146,7 @@
         for (const [name, test] of tests) {
           const item = document.createElement("li");
           try {
-            test();
+            await test();
             item.textContent = "PASS — " + name;
             item.style.color = "var(--success)";
             passed += 1;
@@ -137,7 +162,8 @@
       }
 
       document.addEventListener("DOMContentLoaded", () => {
-        document.getElementById("run-tests").addEventListener("click", runTests);
+        const button = document.getElementById("run-tests");
+        button.addEventListener("click", runTests);
         runTests();
       });
     })();
@@ -152,7 +178,7 @@
     <section class="intro">
       <p class="eyebrow">LOCAL VERDICT TESTS</p>
       <h1>Version 1 test results</h1>
-      <p class="intro-copy">These tests run in this browser and do not call GitHub or need a token.</p>
+      <p class="intro-copy">These tests run in this browser and do not call GitHub or need a token. Shared verdict fixtures are loaded from this site.</p>
     </section>
     <section class="panel">
       <button id="run-tests" type="button">Run tests</button>
