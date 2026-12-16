@@ -50,9 +50,9 @@ The shared contract should be expressed as platform-neutral documentation and re
 | Preserve GitHub Pages V1 | Complete | Existing static client remains the reference implementation |
 | Document shared product contract | Complete | `docs/PRODUCT_CONTRACT.md` |
 | Add shared verdict fixtures | Complete | `fixtures/verdict-cases.json` contains six cross-client cases |
-| Run shared fixtures in browser test page | Implemented; browser execution pending | `tests.html` loads the fixture file and includes its cases in the test summary |
-| Validate on a real Android browser | Pending | Requires a real device/browser check |
-| Validate representative live GitHub PR scenarios | Pending | Requires live API scenario checks |
+| Run shared fixtures in browser test page | Complete in desktop Chromium CI | `tests.html` loads the fixture file; [Actions run #1 passed all 16 checks](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49721971758) |
+| Validate on a real Android browser | Pending | Desktop Chromium CI passed; real Android device/browser check is still required |
+| Validate representative live GitHub PR scenarios | Pending | Requires live API scenario checks with known failed, rerun, base-pass, and insufficient-evidence cases |
 | PWA, Flutter, Jetpack Compose | Planned | Blocked on V1 validation gates |
 
 Implementation in the repository is not equivalent to a passing runtime test. The shared-fixture test harness has been committed, but its live browser execution has not yet been independently observed.
