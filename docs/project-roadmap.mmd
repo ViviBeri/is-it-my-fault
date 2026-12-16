@@ -1,0 +1,19 @@
+flowchart TD
+    A["Is it my fault?"] --> B["V1 · Published web app"]
+    B --> C["V1.1 · Reliability, accessibility and live API validation"]
+    C --> D{"Android and four live verdict scenarios validated?"}
+    D -- "No" --> C
+    D -- "Yes" --> E["V1.5 · PWA"]
+    E --> F["Static app shell, manifest and install icons"]
+    F --> G{"Offline and token-safety checks pass?"}
+    G -- "No" --> E
+    G -- "Yes" --> H["V2 · Flutter / Dart"]
+    H --> I["Android and iOS clients use shared contract and fixtures"]
+    I --> J{"Cross-platform parity and security pass?"}
+    J -- "No" --> H
+    J -- "Yes" --> K{"Native Android value justified?"}
+    K -- "No" --> M["Maintain Web + PWA + Flutter"]
+    K -- "Yes" --> L["V3 · Kotlin / Jetpack Compose"]
+    L --> N["Compose passes shared fixtures"]
+    N --> M
+    M --> O["Release, maintain and extend"]
