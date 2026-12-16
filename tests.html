@@ -47,6 +47,32 @@
         }]);
 
         const tests = [
+          ["Repeated failures from the same workflow step are grouped", () => {
+            const grouped = api.deduplicateFailures([
+              {
+                workflowId: 7,
+                jobName: "Build",
+                stepName: "Run tests",
+                runId: 101,
+                runUrl: "https://github.com/owner/repo/actions/runs/101",
+                runAttempt: 1,
+                verdict: V.NOT_YOURS,
+                reason: "Base failure"
+              },
+              {
+                workflowId: 7,
+                jobName: "Build",
+                stepName: "Run tests",
+                runId: 102,
+                runUrl: "https://github.com/owner/repo/actions/runs/102",
+                runAttempt: 1,
+                verdict: V.NOT_YOURS,
+                reason: "Base failure"
+              }
+            ]);
+            assertEqual(grouped.length, 1, "One card should represent the same workflow job and step");
+            assertEqual(grouped[0].observedRuns.length, 2, "Both source runs must remain accessible");
+          }],
           ["Priority 1: same step failed on base branch", () =>
             assertEqual(api.classifyFailure(failure, baseFailed, failedThenPassed).verdict, V.NOT_YOURS, "Base failure takes priority")],
           ["Timed-out base step counts as a prior failure", () =>
