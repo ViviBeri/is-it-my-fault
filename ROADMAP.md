@@ -48,14 +48,15 @@ The shared contract should be expressed as platform-neutral documentation and re
 | Item | Status | Evidence |
 |---|---|---|
 | Preserve GitHub Pages V1 | Complete | Existing static client remains the reference implementation |
+| Latest GitHub Pages deployment | Complete | [Deployment run #49729007845](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49729007845) completed successfully |
 | Document shared product contract | Complete | `docs/PRODUCT_CONTRACT.md` |
 | Add shared verdict fixtures | Complete | `fixtures/verdict-cases.json` contains nine cross-client cases |
-| Run shared fixtures in browser test page | 25/25 passed in desktop Chromium CI | [Latest completed Chromium run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49728356724) |
+| Run shared fixtures in browser test page | 25/25 passed in desktop Chromium CI | [Latest completed Chromium run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49729010345) |
 | Validate on a real Android browser | Pending | Desktop Chromium CI passed; real Android device/browser check is still required |
 | Validate representative live GitHub PR scenarios | Partially validated | TypeScript PR #65367 confirms a failed PR step with a passing base step; TypeScript PR #65293 confirms a failed step followed by a pass on the same commit; VS Code PR #353746 confirms missing base history remains inconclusive. A live base-failure case remains open. |
 | PWA, Flutter, Jetpack Compose | Planned | Blocked on V1 validation gates |
 
-The browser test runner has been executed in GitHub Actions using headless Chromium. The latest run passed 25/25 checks, including pagination safety, accessibility attributes, keyboard focus visibility, a 320px viewport check, and nine shared fixtures: [CI run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49728810481).
+The browser test runner has been executed in GitHub Actions using headless Chromium. The latest run passed 25/25 checks, including pagination safety, accessibility attributes, keyboard focus visibility, a 320px viewport check, and nine shared fixtures: [CI run](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49729010345).
 
 ## Delivery phases and acceptance gates
 
@@ -141,8 +142,8 @@ The browser test runner has been executed in GitHub Actions using headless Chrom
 
 ## Immediate next actions
 
-1. Complete the expanded 25-check Chromium regression run and verify the Pages deployment.
-2. Verify the Pages app and test runner on Android.
+1. Expanded 25-check Chromium regression run and GitHub Pages deployment are complete: [browser CI](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49729010345) · [Pages deployment](https://github.com/ViviBeri/is-it-my-fault/actions/runs/49729007845).
+2. Verify the Pages app and test runner on a real Android browser.
 3. Validate a live base-branch-failure scenario; retain the three evidence-backed PR cases as regression fixtures.
 4. Add further shared fixtures for any defects found in live scenarios.
 5. Start PWA work only after the V1 validation gate is met.
