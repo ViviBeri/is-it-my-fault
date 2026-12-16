@@ -7,18 +7,29 @@ const expectedVerdict = "Probably not yours";
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage();
-  page.setDefaultTimeout(120_000);
+  page.setDefaultTimeout(30_000);
 
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
 
-  await page.goto(appUrl, { waitUntil: "networkidle" });
+  await page.goto(appUrl, { waitUntil: "domcontentloaded" });
   await page.locator("#pr-url").fill(pullRequestUrl);
   await page.locator("#analyse-button").click();
 
-  await page.locator("#status").filter({ hasText: "Analysis complete" }).waitFor();
-  const resultCards = page.locator(".result-card");
-  await resultCards.first().waitFor();
+  await page.waitForFunction(() => {
+    const status = document.querySelector("#status")?.textContent || "";
+    return status.startsWith("Analysis complete.") ||
+      status.includes("GitHub") ||
+      status.includes("Network request failed") ||
+      status.includes("not found") ||
+      status.includes("denied") ||
+      status.includes("rate limit");
+  }, { timeout: 90_000 });
+
+  const status = await page.locator("#status").innerText();
+  if (!status.startsWith("Analysis complete.")) {
+    throw new Error(`Published app did not complete analysis: ${status}`);
+  }
 
   const verdicts = await page.locator(".verdict").allTextContents();
   const evidence = await page.locator(".evidence-list").allTextContents();
