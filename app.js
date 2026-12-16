@@ -311,8 +311,8 @@
       url.searchParams.set("event", "push");
       url.searchParams.set("status", "completed");
       url.searchParams.set("per_page", "20");
-      const page = await api.request(url.href);
-      const baseRun = latestCompletedPushRun(page.data.workflow_runs || []);
+      const baseRuns = await api.allPages(url.href, "workflow_runs");
+      const baseRun = latestCompletedPushRun(baseRuns);
       const baseRecords = baseRun
         ? await fetchRunHistory(api, pr, baseRun, false)
         : [];
@@ -504,13 +504,17 @@
       tokenInMemory = "";
       tokenInput.value = "";
       status.className = "status";
+      status.setAttribute("role", "status");
       status.textContent = "Token cleared from this page's memory.";
     });
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
       results.replaceChildren();
+      results.setAttribute("aria-busy", "true");
+      form.setAttribute("aria-busy", "true");
       status.className = "status";
+      status.setAttribute("role", "status");
       status.textContent = "Contacting GitHub and collecting workflow evidence…";
       button.disabled = true;
       button.textContent = "Analysing…";
@@ -525,8 +529,11 @@
         status.textContent = "Analysis complete. Review the evidence links before drawing a conclusion.";
       } catch (error) {
         status.className = "status error";
+        status.setAttribute("role", "alert");
         status.textContent = error instanceof Error ? error.message : "Unexpected error.";
       } finally {
+        results.setAttribute("aria-busy", "false");
+        form.setAttribute("aria-busy", "false");
         button.disabled = false;
         button.textContent = "Analyse checks";
       }
