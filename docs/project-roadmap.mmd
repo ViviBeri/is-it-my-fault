@@ -1,19 +1,17 @@
-flowchart TD
-    A["Is it my fault?"] --> B["V1 · Published web app"]
-    B --> C["V1.1 · Reliability, accessibility and live API validation"]
-    C --> D{"Android and four live verdict scenarios validated?"}
-    D -- "No" --> C
-    D -- "Yes" --> E["V1.5 · PWA"]
-    E --> F["Static app shell, manifest and install icons"]
-    F --> G{"Offline and token-safety checks pass?"}
-    G -- "No" --> E
-    G -- "Yes" --> H["V2 · Flutter / Dart"]
-    H --> I["Android and iOS clients use shared contract and fixtures"]
-    I --> J{"Cross-platform parity and security pass?"}
-    J -- "No" --> H
-    J -- "Yes" --> K{"Native Android value justified?"}
-    K -- "No" --> M["Maintain Web + PWA + Flutter"]
-    K -- "Yes" --> L["V3 · Kotlin / Jetpack Compose"]
-    L --> N["Compose passes shared fixtures"]
-    N --> M
-    M --> O["Release, maintain and extend"]
+flowchart LR
+    A["V1 · Web app"] --> B["V1.1 · Reliability"]
+    B --> C["V1.5 · PWA"]
+    C --> D["V2 · Flutter"]
+    D --> E["V3 · Compose (optional)"]
+    E --> F["Release and maintain"]
+
+    A --- A1["Published · CI verified"]
+    B --- B1["Accessibility · live API · Android"]
+    C --- C1["Install · offline shell · token safety"]
+    D --- D1["Android + iOS · shared contract"]
+    E --- E1["Only if native value is justified"]
+
+    classDef phase fill:#f5f7fa,stroke:#64748b,color:#172033,stroke-width:1px;
+    classDef detail fill:#ffffff,stroke:#cbd5e1,color:#475569,stroke-dasharray:3 3;
+    class A,B,C,D,E,F phase;
+    class A1,B1,C1,D1,E1 detail;
