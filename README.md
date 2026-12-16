@@ -27,7 +27,7 @@ These labels are heuristics. A base-branch failure does not prove that a pull re
 - `index.html` — app interface.
 - `style.css` — responsive layout.
 - `app.js` — GitHub API integration, history collection, verdict logic, and rendering.
-- `tests.html` and `tests.js` — local browser-based verdict tests.
+- `tests.html` — self-contained local browser-based verdict tests.
 
 ## Run on Android
 
