@@ -164,7 +164,7 @@
               }
             ]);
             assertEqual(selected.id, 11, "Newest completed eligible push run should win");
-          }]
+          }],
           ["API pagination collects records across pages", async () => {
             const originalFetch = window.fetch;
             const requested = [];
