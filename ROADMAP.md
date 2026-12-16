@@ -16,6 +16,73 @@
 
 SwiftUI and Qt/QML are not in the committed implementation scope. They can be reconsidered only if there is a clear product requirement.
 
+## Detailed milestone flowchart (top-down)
+
+The flow below shows delivery order, validation gates, and conditions for moving between milestones. A failed gate returns work to the relevant phase; it does not silently advance the release.
+
+```mermaid
+flowchart TD
+    A["Project: Is it my fault?"] --> B["Preserve published Web V1"]
+    B --> C["V1: Validate core PR analysis"]
+    C --> C1["Verify four verdicts and evidence links"]
+    C1 --> C2["Verify pagination, reruns, rate limits and token handling"]
+    C2 --> G1{"V1 acceptance gate passed?"}
+    G1 -- "No" --> C3["Fix defect and add regression fixture"]
+    C3 --> C
+    G1 -- "Yes" --> D["V1.1: Reliability and accessibility"]
+    D --> D1["Responsive layout, keyboard and screen-reader support"]
+    D1 --> D2["Clear incomplete-data and API error states"]
+    D2 --> D3["Chromium CI and regression suite"]
+    D3 --> G2{"V1.1 quality gate passed?"}
+    G2 -- "No" --> D4["Fix issue and rerun regression suite"]
+    D4 --> D
+    G2 -- "Yes" --> E["Real Android browser validation"]
+    E --> G3{"Android device checks passed?"}
+    G3 -- "No" --> E1["Record device/browser defect"]
+    E1 --> D
+    G3 -- "Yes" --> F["Validate remaining live GitHub PR scenarios"]
+    F --> G4{"All four verdict scenarios evidence-checked?"}
+    G4 -- "No" --> F1["Capture API evidence and add shared fixture"]
+    F1 --> F
+    G4 -- "Yes" --> H["V1 release freeze and tag"]
+    H --> I["V1.5: PWA"]
+    I --> I1["Manifest, install icons and service worker"]
+    I1 --> I2["Cache static shell only; never cache tokens or authenticated API data"]
+    I2 --> G5{"Install/offline safety checks passed?"}
+    G5 -- "No" --> I3["Fix PWA behaviour and retest"]
+    I3 --> I
+    G5 -- "Yes" --> J["V2: Flutter / Dart client"]
+    J --> J1["Implement shared contract and GitHub read-only API client"]
+    J1 --> J2["Run shared verdict fixtures on Android and iOS"]
+    J2 --> G6{"Flutter parity and security gate passed?"}
+    G6 -- "No" --> J3["Fix parity/security issue and rerun fixtures"]
+    J3 --> J
+    G6 -- "Yes" --> K["V3 decision: Jetpack Compose"]
+    K --> G7{"Native Android adds justified value?"}
+    G7 -- "No" --> L["Maintain Web + PWA + Flutter"]
+    G7 -- "Yes" --> M["Build Kotlin / Jetpack Compose client"]
+    M --> M1["Reuse product contract and shared fixtures"]
+    M1 --> G8{"Compose parity and release checks passed?"}
+    G8 -- "No" --> M2["Fix implementation and rerun shared tests"]
+    M2 --> M
+    G8 -- "Yes" --> N["Cross-platform release and maintenance"]
+    L --> N
+```
+
+### Milestone exit checklist
+
+| Milestone | Exit evidence required |
+|---|---|
+| V1 | Published Pages app remains available; four verdict paths and representative live PR evidence are verified |
+| V1.1 | Regression suite passes; errors, incomplete evidence, accessibility and responsive behaviour are checked |
+| Android validation | Real Android browser checks pass on the published app and test runner |
+| Live API validation | Base-branch failure, same-commit fail-then-pass, comparable passing base run, and insufficient-data scenarios are evidence-checked |
+| V1 freeze | Acceptance evidence recorded; no unresolved critical defect |
+| V1.5 PWA | Installability and offline shell work; authenticated GitHub data and tokens are never cached |
+| V2 Flutter | Android/iOS clients pass the shared fixtures and security review |
+| V3 Compose | Native client is justified and passes the same shared fixtures |
+| Release | Cross-platform parity, documentation, security and regression checks are complete |
+
 ## Non-negotiable V1 preservation
 
 - Keep the current GitHub Pages URL and static deployment.
