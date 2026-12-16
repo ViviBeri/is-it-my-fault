@@ -83,6 +83,34 @@ try {
   assert.equal(await appPage.title(), "Is it my fault?");
   assert.equal(await appPage.locator("#github-token").getAttribute("type"), "password");
   assert.equal(await appPage.locator("#github-token").getAttribute("autocomplete"), "off");
+
+  const tokenDescriptionId = await appPage.locator("#github-token").getAttribute("aria-describedby");
+  assert.equal(tokenDescriptionId, "token-note", "Token input must reference its security guidance");
+  assert.equal(await appPage.locator("#token-note").count(), 1, "Token guidance must exist");
+  assert.equal(await appPage.locator("#status").getAttribute("role"), "status");
+  assert.equal(await appPage.locator("#status").getAttribute("aria-atomic"), "true");
+  assert.equal(await appPage.locator("#results").getAttribute("aria-live"), "polite");
+  assert.equal(await appPage.locator("#results").getAttribute("aria-atomic"), "true");
+
+  await appPage.keyboard.press("Tab");
+  assert.equal(await appPage.evaluate(() => document.activeElement?.classList.contains("brand")), true,
+    "Keyboard navigation must focus the first page link");
+  const focusOutline = await appPage.evaluate(() => {
+    const style = getComputedStyle(document.activeElement);
+    return { style: style.outlineStyle, width: style.outlineWidth };
+  });
+  assert.equal(focusOutline.style, "solid", "Keyboard focus must have a visible outline");
+  assert.equal(focusOutline.width, "3px", "Keyboard focus outline must meet the app's visible focus rule");
+
+  const mobilePage = await browser.newPage({ viewport: { width: 320, height: 740 } });
+  await mobilePage.goto(baseUrl + "/", { waitUntil: "networkidle" });
+  const mobileWidths = await mobilePage.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth
+  }));
+  assert.ok(mobileWidths.content <= mobileWidths.viewport,
+    "The app must not overflow horizontally at a 320px viewport");
+  await mobilePage.close();
   await appPage.locator("#pr-url").fill("https://example.com/owner/repo/pull/42");
   await appPage.locator("#analyse-button").click();
   await appPage.locator("#status").filter({ hasText: "Only https://github.com pull request URLs are supported." }).waitFor();
