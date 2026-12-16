@@ -267,7 +267,7 @@
       .filter(run =>
         run.event === "push" &&
         run.status === "completed" &&
-        run.conclusion !== "cancelled"
+        (run.conclusion === "success" || isFailure(run.conclusion))
       )
       .sort((a, b) =>
         new Date(b.updated_at || b.created_at).getTime() -
@@ -299,29 +299,44 @@
       (run.conclusion === "failure" || run.conclusion === "timed_out")
     );
 
-    const baseRuns = await fetchRuns(api, pr, {
-      branch: baseBranch,
-      event: "push",
-      status: "completed"
-    });
-    const baseRun = latestCompletedPushRun(baseRuns);
+    // Compare each failed run only with history from its own workflow and event.
+    const histories = new Map();
+    async function historyFor(run) {
+      const key = run.workflow_id + ":" + run.event;
+      if (histories.has(key)) return histories.get(key);
 
-    let baseRecords = [];
-    if (baseRun) {
-      baseRecords = await fetchRunHistory(api, pr, baseRun, false);
-    }
+      const url = new URL(API_ROOT + repoPath(pr,
+        "/actions/workflows/" + run.workflow_id + "/runs"));
+      url.searchParams.set("branch", baseBranch);
+      url.searchParams.set("event", "push");
+      url.searchParams.set("status", "completed");
+      url.searchParams.set("per_page", "20");
+      const page = await api.request(url.href);
+      const baseRun = latestCompletedPushRun(page.data.workflow_runs || []);
+      const baseRecords = baseRun
+        ? await fetchRunHistory(api, pr, baseRun, false)
+        : [];
 
-    const sameCommitRecords = [];
-    for (const run of prRuns.filter(item =>
-      item.head_sha === headSha && item.status === "completed"
-    )) {
-      sameCommitRecords.push(...await fetchRunHistory(api, pr, run, true));
+      const sameCommitRecords = [];
+      for (const item of prRuns.filter(other =>
+        other.workflow_id === run.workflow_id &&
+        other.event === run.event &&
+        other.status === "completed" &&
+        (other.conclusion === "success" || isFailure(other.conclusion))
+      )) {
+        sameCommitRecords.push(...await fetchRunHistory(api, pr, item, true));
+      }
+
+      const history = { baseRecords, sameCommitRecords };
+      histories.set(key, history);
+      return history;
     }
 
     const failedJobs = [];
     for (const run of relevantRuns) {
       const attempt = Math.max(1, Number(run.run_attempt) || 1);
       const jobs = await fetchJobsForAttempt(api, pr, run, attempt);
+      const { baseRecords, sameCommitRecords } = await historyFor(run);
       for (const job of jobs) {
         if (!isFailure(job.conclusion)) continue;
         const failedSteps = (Array.isArray(job.steps) ? job.steps : [])
@@ -364,7 +379,6 @@
       pullUrl: pull.html_url,
       headSha,
       baseBranch,
-      baseRun,
       prRunCount: prRuns.length,
       failedJobCount: failedJobs.length,
       failedJobs
