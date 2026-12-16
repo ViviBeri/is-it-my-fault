@@ -22,6 +22,8 @@ See [ROADMAP.md](ROADMAP.md) for phases, acceptance gates, and the detailed top-
 
 The project roadmap diagram is generated from the Mermaid source in `docs/project-roadmap.mmd` and published as an SVG:
 
+The roadmap is also available as an editable native draw.io diagram: [Open `docs/project-roadmap.drawio` in diagrams.net](https://app.diagrams.net/?url=https%3A%2F%2Fraw.githubusercontent.com%2FViviBeri%2Fis-it-my-fault%2Fmain%2Fdocs%2Fproject-roadmap.drawio). The Mermaid file remains the source of truth; update it first when milestone logic changes.
+
 ![Project roadmap and delivery milestones](docs/project-roadmap.svg)
 
 GitHub Actions workflow: [Generate roadmap SVG](.github/workflows/generate-roadmap-svg.yml).
